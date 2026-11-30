@@ -9,10 +9,17 @@ Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Pep
 |---|---|---|
 | **V0.1a** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | **Freigegebene Revision vom 30.11.2026** |
 | Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
-| V0.1a.1 · Codon-Eingabehilfe | [Prüffassung](versions/v0.1a.1/index.html) · [Abnahme](docs/V0.1a.1_ABNAHME.md) | Im Review-Branch vorbereitet; noch nicht auf `main` veröffentlicht |
+| V0.1a.1 · Codon-Eingabe und Prolin-Darstellung | [Prüffassung](versions/v0.1a.1/index.html) · [Abnahme](docs/V0.1a.1_ABNAHME.md) | Im Review-Branch vorbereitet; noch nicht auf `main` veröffentlicht |
 
-[V0.1a.1 direkt im Browser prüfen](https://raw.githack.com/ekerzendorfer/GENLAB/0be2012b8ddbe4bf2c05b0dcb8fb6cb44b12c6a4/versions/v0.1a.1/index.html)
+[V0.1a.1 direkt im Browser prüfen](https://raw.githack.com/ekerzendorfer/GENLAB/7c464cf9940186b9201a502941f5ebc413a704c9/versions/v0.1a.1/index.html)
 – einzelne Codons anklicken, an der Cursorposition einfügen oder markierten Text ersetzen.
+Die nach Autorenrückmeldung ergänzte Layoutkorrektur verhindert die geprüften
+Überlagerungen aufeinanderfolgender Prolinreste. [Prüfprotokoll](docs/V0.1a.1_PROLIN_PRUEFUNG.md).
+
+Für den späteren geführten Unterrichtsweg ist das vom Autor genannte Repository
+[GEN-PROTEINWERKSTATT](https://github.com/ekerzendorfer/GEN-PROTEINWERKSTATT) vorgemerkt.
+Der [dokumentierte Planungsstand](docs/GEN_PROTEINWERKSTATT_ANBINDUNG.md) hält den
+direkten ColabFold-Zugang und die noch abzustimmende Anbindung fest.
 
 Die Startdatei `index.html` und `versions/v0.1a/index.html` enthalten dieselbe
 freigegebene Einzeldatei. Das Original aus dem Ausgangscommit

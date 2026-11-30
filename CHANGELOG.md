@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## V0.1a.1 – 30.11.2026 – Prüffassung: Codon-Eingabehilfe
+## V0.1a.1 – 30.11.2026 – Prüffassung: Codon-Eingabe und Prolin-Darstellung
 
 - Alle Codons der Aminosäureliste einzeln anklickbar; drei Stopcodons separat.
 - Einfügen an der Cursorposition oder Ersetzen der ausdrücklichen Textauswahl.
@@ -8,13 +8,23 @@
 - Passende DNA-/mRNA-Beschriftung und Einfügung; bestehende Eingabe wird bei
   einem Moduswechsel nicht automatisch umgeschrieben.
 - Aufklappbare Codonliste auch auf schmalen Fenstern.
-- Unveränderter Übersetzungs-/Chemiekern, Zeichner und Export; gleiche Validierung
+- Unveränderter Übersetzungs-/Chemiekern und Export; gleiche Validierung
   bei Codonklick und manuellem Tippen.
+- Nach Autorenrückmeldung: überlagerte Prolinringe durch Korrektur der
+  2D-Koordinaten voneinander trennen. Vollständige Ringabschnitte werden bewegt;
+  chemischer Graph und SMILES bleiben gleich. Stereoannotation erfolgt danach.
+- Erkannte verbleibende enge Stellen bei einzelnen Mischpeptiden werden angezeigt.
+  Die Korrektur ist keine Berechnung einer räumlichen Proteinfaltung.
+- Direkter ColabFold-Link erhalten; vom Autor erfolgreich getesteten Notebook-Zugang
+  und vorgesehenes Repository GEN-PROTEINWERKSTATT im Planungsstand dokumentiert.
 
 Datei: `versions/v0.1a.1/index.html`. Die aktive V0.1a bleibt bis zur Autorenfreigabe
 unverändert. Kompakte Abnahme: `docs/V0.1a.1_ABNAHME.md`.
-Prüfung: 14/14 Kerngruppen und 6/6 gezielte Browsergruppen bestanden;
-echte Klicks, Auswahlersatz, Enter-Aktivierung und schmale Palette zusätzlich geprüft.
+Prüfung: 14/14 Kerngruppen; bestehende 6/6 Codon-Browsergruppen;
+32/32 zusätzliche Geometriefälle im Browser (alle P2–P30 plus drei Mischfälle);
+44/44 chemische Prüfungen der tatsächlichen Zeichenkoordinaten und Keile.
+Fünf CCC-Klicks, P5/P8/P24/P30, Vergrößerung und weißer PNG-Zuschnitt zusätzlich geprüft.
+Einzelheiten und Grenzen: `docs/V0.1a.1_PROLIN_PRUEFUNG.md`.
 
 ## V0.1a – 30.11.2026 – freigegebene Revision
 
