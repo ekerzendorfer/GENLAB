@@ -12,8 +12,9 @@ iframe{display:block;border:1px solid #96a9b5;background:white;max-width:none;ma
 </style>
 <h1>GENLAB V0.1a – Browser-Prüfstand</h1>
 <p>Entwicklertest der unveränderten versionierten HTML-Datei in isolierten Vorschau-Frames.
-Testfälle verändern ausschließlich diese Frames. Die zwei Fehlerfälle blockieren die
-Zeichenbibliothek gezielt oder simulieren eine verweigerte Zwischenablage.</p>
+Testfälle verändern ausschließlich diese Frames. Die Fehlerfälle blockieren die
+Zeichenbibliothek gezielt, simulieren eine verweigerte Zwischenablage oder halten
+das Fertigzeichnen eines Strukturbildes kontrolliert zurück.</p>
 <button id="run" type="button">Browserprüfung starten</button>
 <p id="status" role="status">Noch nicht gestartet.</p>
 <ol id="results"></ol>
@@ -146,6 +147,62 @@ async function run() {
         failure.contentDocument.head.append=failure.contentWindow.__append;
         field(failure,'btnRetryDrawing').click();await drawing(failure);
         result('CDN-Timeout nach 8 s und erfolgreicher erneuter Ladeversuch');
+
+        // Delay only native Image.onload delivery in this disposable iframe. The
+        // SVG really loads/decodes, so the held callback can still draw a valid
+        // image. Capturing the callback before input changes also tests the guard
+        // when the app subsequently cancels or replaces its onload property.
+        const delayRaster='<script>('+function installRasterGate(){
+            const NativeImage=window.Image;
+            const pending=[];
+            function GatedImage(...args) {
+                const image=new NativeImage(...args);
+                let callback=null;
+                Object.defineProperty(image,'onload',{
+                    configurable:true,
+                    get(){return callback;},
+                    set(value){callback=value;}
+                });
+                image.addEventListener('load',event=>{
+                    if(typeof callback==='function') pending.push({image,event,callback});
+                });
+                return image;
+            }
+            GatedImage.prototype=NativeImage.prototype;
+            Object.setPrototypeOf(GatedImage,NativeImage);
+            window.Image=GatedImage;
+            window.__rasterGate={pending,releaseNext(){
+                const next=pending.shift();
+                if(!next) throw new Error('Kein zurückgehaltenes Image.onload');
+                next.callback.call(next.image,next.event);
+            }};
+        }.toString()+')();<\/script>';
+        await loadFrame(failure,source.replace('<head>','<head>'+delayRaster));
+        input(failure,'ATG GCT TAA');
+        const gate=failure.contentWindow.__rasterGate;
+        await until(()=>gate.pending.length===1,'zurückgehaltene erste SVG-Rasterung');
+        assert(typeof failure.contentWindow.SmilesDrawer.SvgDrawer==='function','SmilesDrawer.SvgDrawer nicht öffentlich verfügbar');
+        assert(field(failure,'out1').textContent==='MA' && !field(failure,'btnCopyFasta').disabled,'Rasterwarten blockiert Sequenz/FASTA');
+        for(const id of ['btnCopyImg','btnDownloadImg']) assert(field(failure,id).disabled,'Bildexport vor fertiger Rasterung: '+id);
+
+        input(failure,'ATG NAA GCT');
+        const invalidImage=field(failure,'chemCanvas').toDataURL();
+        gate.releaseNext();await pause(25);
+        assert(field(failure,'chemCanvas').toDataURL()===invalidImage,'Altes onload überschreibt Canvas nach ungültiger Eingabe');
+        assert(field(failure,'out1').textContent==='–' && field(failure,'btnCopyImg').disabled && field(failure,'btnDownloadImg').disabled,'Altes onload gibt ungültige Ausgabe frei');
+
+        input(failure,'ATG GCT TAA');
+        await until(()=>gate.pending.length===1,'zurückgehaltene alte MA-Rasterung');
+        input(failure,'ATT ACT');
+        await until(()=>gate.pending.length===2,'zurückgehaltene aktuelle IT-Rasterung');
+        const pendingImage=field(failure,'chemCanvas').toDataURL();
+        assert(field(failure,'out1').textContent==='IT' && field(failure,'btnDownloadImg').disabled,'Neue Sequenz vor Rasterfertigstellung falsch freigegeben');
+        gate.releaseNext();await pause(25);
+        assert(field(failure,'chemCanvas').toDataURL()===pendingImage,'Alte MA-Rasterung überschreibt neue IT-Eingabe');
+        assert(field(failure,'btnCopyImg').disabled && field(failure,'btnDownloadImg').disabled,'Überholtes onload aktiviert Bildexport');
+        gate.releaseNext();await drawing(failure);
+        assert(field(failure,'out1').textContent==='IT' && field(failure,'chemCanvas').toDataURL()!==pendingImage,'Aktuelle IT-Rasterung fehlt');
+        result('Verzögerte Rasterung: Exporte warten; alte onload-Callbacks ändern weder ungültige noch neue Eingaben');
 
         // Leave the real candidate in a clean, inspectable narrow preview.
         app.style.width='390px';await loadFrame(app,source);input(app,'ATT ACT');await drawing(app);

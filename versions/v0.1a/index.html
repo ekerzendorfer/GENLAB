@@ -474,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'use strict';
     const core = globalThis.GenlabCore;
     const $ = id => document.getElementById(id);
-    const state = {revision:0, result:null, smiles:'', drawn:false, drawTimer:null};
+    const state = {revision:0, drawTicket:0, result:null, smiles:'', drawn:false, drawTimer:null};
     const outputButtons = ['btnCopySequence','btnCopyFasta','btnDownloadFasta',
         'btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize'];
     let libraryState = 'idle', libraryAttempt = 0;
@@ -501,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function invalidateOutput() {
         state.revision++;
+        state.drawTicket++;
         clearTimeout(state.drawTimer);
         state.result = null;
         state.smiles = '';
@@ -581,6 +582,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function scheduleDrawing(optimize = false) {
         clearTimeout(state.drawTimer);
+        const ticket = ++state.drawTicket;
+        state.drawn = false;
+        ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = true);
         if (!state.smiles) return;
         if (libraryState !== 'ready') {
             message('drawingStatus', libraryState === 'failed'
@@ -592,10 +596,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Debounce only the expensive 2D rendering; translation and invalidation are immediate.
         state.drawTimer = setTimeout(() => {
             if (revision !== state.revision || !state.smiles) return;
-            drawCurrent(optimize, revision);
+            drawCurrent(optimize, revision, ticket);
         }, 160);
     }
-    function drawCurrent(optimize, revision) {
+    function drawCurrent(optimize, revision, ticket) {
         state.drawn = false;
         ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = true);
         const canvas = $('chemCanvas'), win = $('chemWindow');
@@ -605,33 +609,60 @@ document.addEventListener('DOMContentLoaded', () => {
         canvas.height = height;
         canvas.style.width = width + 'px';
         canvas.style.height = height + 'px';
+        const isCurrent = () => revision === state.revision && ticket === state.drawTicket;
         const failed = () => {
-            if (revision !== state.revision) return;
+            if (!isCurrent()) return;
             state.drawn = false;
             resetCanvas('Strukturzeichnung fehlgeschlagen; SMILES bleibt verfügbar.');
             message('drawingStatus', 'Die 2D-Zeichnung konnte nicht erstellt werden. Sequenz, FASTA und validierter SMILES bleiben verfügbar.', 'error');
         };
         try {
-            const drawer = new SmilesDrawer.Drawer({width, height,
+            const drawer = new SmilesDrawer.SvgDrawer({width, height,
                 bondThickness:optimize ? 1.5 : 1.1, bondLength:optimize ? 30 : 20,
-                shortBondLength:.85, fontSize:optimize ? 14 : 11, padding:20,
+                shortBondLength:.85, fontSizeLarge:optimize ? 9.5 : 6.5,
+                fontSizeSmall:optimize ? 5 : 3.5, padding:20,
                 experimentalSSSR:true, overlapResolutionIterations:optimize ? 6 : 1});
             SmilesDrawer.parse(state.smiles, tree => {
-                if (revision !== state.revision) return;
+                if (!isCurrent()) return;
                 try {
-                    drawer.draw(tree, 'chemCanvas', 'light', false);
-                    win.scrollLeft = 0;
-                    state.drawn = true;
-                    canvas.setAttribute('aria-label', `2D-Struktur: ${state.result.sequence3}; formal neutrales Peptid mit ${state.result.sequence.length} Aminosäuren`);
-                    ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = false);
-                    message('drawingStatus', '');
+                    // Drawer.draw() in 2.0.1 rasterizes asynchronously without a callback.
+                    // Own the SVG -> PNG step so stale Image.onload events cannot overwrite
+                    // newer input or enable export before the pixels actually exist.
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+                    svg.setAttribute('width', String(width));
+                    svg.setAttribute('height', String(height));
+                    drawer.draw(tree, svg, 'light', false);
+                    const raster = new Image();
+                    const rasterTimeout = setTimeout(() => {
+                        raster.onload = raster.onerror = null;
+                        failed();
+                    }, 8000);
+                    raster.onerror = () => { clearTimeout(rasterTimeout); failed(); };
+                    raster.onload = () => {
+                        clearTimeout(rasterTimeout);
+                        if (!isCurrent()) return;
+                        try {
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, width, height);
+                            ctx.drawImage(raster, 0, 0, width, height);
+                            win.scrollLeft = 0;
+                            state.drawn = true;
+                            canvas.setAttribute('aria-label', `2D-Struktur: ${state.result.sequence3}; formal neutrales Peptid mit ${state.result.sequence.length} Aminosäuren`);
+                            ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = false);
+                            message('drawingStatus', '');
+                        } catch (_) { failed(); }
+                    };
+                    raster.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
                 } catch (_) { failed(); }
             }, failed);
         } catch (_) { failed(); }
     }
     function loadDrawingLibrary() {
         if (libraryState === 'loading') return;
-        if (globalThis.SmilesDrawer && typeof globalThis.SmilesDrawer.Drawer === 'function') {
+        if (globalThis.SmilesDrawer && typeof globalThis.SmilesDrawer.SvgDrawer === 'function') {
             libraryState = 'ready';
             $('btnRetryDrawing').hidden = true;
             scheduleDrawing();
@@ -653,7 +684,7 @@ document.addEventListener('DOMContentLoaded', () => {
             scheduleDrawing();
         };
         const timeout = setTimeout(() => finish(false), 8000);
-        script.onload = () => finish(Boolean(globalThis.SmilesDrawer && typeof globalThis.SmilesDrawer.Drawer === 'function'));
+        script.onload = () => finish(Boolean(globalThis.SmilesDrawer && typeof globalThis.SmilesDrawer.SvgDrawer === 'function'));
         script.onerror = () => finish(false);
         document.head.append(script);
         scheduleDrawing();
