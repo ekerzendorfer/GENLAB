@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENLAB V0.1a – Browser-Prüfstand</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#243746;background:#eef3f6;margin:24px}
+h1{font-size:1.4rem}button{font:inherit;padding:9px 16px;background:#216b97;color:white;border:0;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.5}li{margin:4px 0}.pass{color:#175a36}.fail{color:#a22727}
+iframe{display:block;border:1px solid #96a9b5;background:white;max-width:none;margin:12px 0}
+.frame-wrap{max-width:100%;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>GENLAB V0.1a – Browser-Prüfstand</h1>
+<p>Entwicklertest der unveränderten versionierten HTML-Datei in isolierten Vorschau-Frames.
+Testfälle verändern ausschließlich diese Frames. Die zwei Fehlerfälle blockieren die
+Zeichenbibliothek gezielt oder simulieren eine verweigerte Zwischenablage.</p>
+<button id="run" type="button">Browserprüfung starten</button>
+<p id="status" role="status">Noch nicht gestartet.</p>
+<ol id="results"></ol>
+<pre id="report"></pre>
+<h2>Schmale Ansicht (nach Testende 390 px)</h2>
+<div class="frame-wrap"><iframe id="app" title="GENLAB – getestete Vorschau" width="1100" height="800"></iframe></div>
+<h2>Fehlersimulation (CDN/Timeout)</h2>
+<div class="frame-wrap"><iframe id="failure" title="GENLAB – isolierter Fehlerfall" width="800" height="500"></iframe></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const results = [];
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+function assert(condition, text) { if (!condition) throw new Error(text); }
+async function until(predicate, label, timeout=15000) {
+    const start = performance.now();
+    while (!predicate()) {
+        if (performance.now() - start > timeout) throw new Error('Zeitüberschreitung: ' + label);
+        await pause(25);
+    }
+}
+async function loadFrame(frame, source) {
+    await new Promise((resolve,reject) => {
+        const timer = setTimeout(() => reject(new Error('Frame konnte nicht geladen werden')), 20000);
+        frame.onload = () => {clearTimeout(timer); resolve();};
+        frame.srcdoc = source;
+    });
+    await until(() => frame.contentDocument.querySelector('#modeHelp')?.textContent, 'App-Initialisierung');
+}
+function field(frame, id) { return frame.contentDocument.getElementById(id); }
+function input(frame, dna, options={}) {
+    for (const [id,value] of Object.entries({inputType:'DNA',translationMode:'fragment',readingFrame:'1',...options})) {
+        field(frame,id).value = value;
+        field(frame,id).dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+    }
+    field(frame,'dnaInput').value = dna;
+    field(frame,'dnaInput').dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+}
+async function drawing(frame) {
+    await until(() => !field(frame,'btnDownloadImg').disabled, 'Strukturzeichnung');
+}
+function result(name, details) {
+    const row = {name,status:'PASS',...details}; results.push(row);
+    const li = document.createElement('li'); li.className='pass';li.textContent='BESTANDEN · '+name;
+    $('results').append(li);
+}
+async function run() {
+    $('run').disabled=true; $('results').replaceChildren();results.length=0;
+    $('report').textContent=''; $('status').textContent='Browserprüfung läuft …';
+    const app=$('app'), failure=$('failure');
+    try {
+        const response=await fetch('../versions/v0.1a/index.html');
+        assert(response.ok,'App-Quelldatei nicht erreichbar');
+        const source=await response.text();
+        assert(source.includes('id="genlab-core"'),'Keine GENLAB-Datei geladen');
+        await loadFrame(app,source);
+        input(app,'ATG GCT TAA'); await drawing(app);
+        assert(field(app,'out1').textContent==='MA','MA nicht übersetzt');
+        assert(field(app,'out3').textContent==='Met–Ala','3-Letter MA falsch');
+        const canvas=field(app,'chemCanvas');
+        const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+        let ink=0; for(let i=0;i<pixels.length;i+=4) if(pixels[i+3]>0 && Math.min(pixels[i],pixels[i+1],pixels[i+2])<180) ink++;
+        assert(ink>100,'Canvas ohne Molekülzeichnung');
+        result('MA: reale SmilesDrawer-Zeichnung und korrekte Ausgabe',{coloredPixels:ink});
+
+        for(const [dna,seq] of [['GCT GGT TTT','AGF'],['AAT GAT CAA GAA','NDQE'],['ATT ACT','IT'],['CCT CCG GGT','PPG']]) {
+            input(app,dna);await drawing(app);assert(field(app,'out1').textContent===seq,'Falsche Sequenz '+seq);
+        }
+        result('AGF, NDQE, IT und PPG: Ausgabe und erfolgreiche Zeichnung');
+
+        input(app,'ATG NAA GCT');
+        assert(field(app,'dnaInput').value.includes('N'),'N wurde entfernt');
+        assert(field(app,'statusMsg').textContent.includes('Position 4'),'Fehlerposition fehlt');
+        assert(field(app,'out1').textContent==='–' && field(app,'outSmiles').textContent==='–','Alte Ausgabe bleibt');
+        for(const id of ['btnCopySequence','btnCopyFasta','btnDownloadFasta','btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize']) assert(field(app,id).disabled,'Alter Export: '+id);
+        await pause(250);assert(field(app,'btnDownloadImg').disabled,'Verspätete Zeichnung reaktiviert Export');
+        result('Ungültige Eingabe löscht alte Ergebnisse und sperrt alle Exporte');
+
+        input(app,'ATGG');assert(field(app,'out1').textContent==='M' && field(app,'statusMsg').textContent.includes('1 Restbase'),'Restbase fehlt');
+        input(app,'ATGG',{translationMode:'cds'});assert(field(app,'btnCopyFasta').disabled,'Ungültige CDS exportierbar');
+        input(app,'ATG TAA GCT',{translationMode:'cds'});
+        assert(field(app,'statusMsg').textContent.includes('keine vollständige CDS'),'Stop-Folgeabschnitt als CDS akzeptiert');
+        assert(field(app,'translationDetails').textContent.includes('GCT') && field(app,'sequenceDetails').open,'Folgeabschnitt nicht sichtbar');
+        input(app,'ATG GCT TAA',{translationMode:'cds'});assert(!field(app,'btnCopyFasta').disabled,'Gültige CDS gesperrt');
+        result('Restbasen und vollständige CDS einschließlich Folgeabschnitt');
+
+        input(app,'AUG GCU UAA');assert(field(app,'btnCopyFasta').disabled,'RNA als DNA akzeptiert');
+        input(app,'AUG GCU UAA',{inputType:'RNA'});assert(field(app,'out1').textContent==='MA','RNA-Übersetzung falsch');
+        input(app,'AATG GCT TAA',{readingFrame:'2'});assert(field(app,'out1').textContent==='MA','Frame2 falsch');
+        input(app,'AAATG GCT TAA',{readingFrame:'3'});assert(field(app,'out1').textContent==='MA','Frame3 falsch');
+        result('DNA/RNA und Leserahmen 2/3 über echte UI-Ereignisse');
+
+        input(app,'GCT'.repeat(31));
+        assert(field(app,'out1').textContent==='A'.repeat(31),'Lange Sequenz gekürzt');
+        assert(field(app,'btnCopySmiles').disabled && field(app,'btnDownloadImg').disabled && !field(app,'btnCopyFasta').disabled,'Falsche Exporte bei 31 AS');
+        result('31 AS: vollständiger Text, keine stille Teilstruktur');
+        const start=performance.now();input(app,'TGG'.repeat(30));await drawing(app);
+        result('30 Tryptophanreste: Zeichnungsgrenze praktisch geprüft',{elapsedMs:Math.round(performance.now()-start)});
+
+        // Explicit failure injection in this disposable iframe, never in the delivered app.
+        Object.defineProperty(app.contentWindow.navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('Simuliert: verweigerte Zwischenablage'))}});
+        input(app,'ATG GCT TAA');field(app,'btnCopyFasta').click();
+        await until(()=>!field(app,'exportFallback').hidden,'Clipboard-Ersatzweg');
+        const fasta=field(app,'exportFallback').value;
+        assert(fasta.startsWith('>GENLAB_v0_1a_') && fasta.endsWith('\nMA\n'),'FASTA-Ersatztext ungültig');
+        input(app,'');
+        assert(field(app,'exportFallback').hidden && !field(app,'exportFallback').value && field(app,'btnCopyFasta').disabled,'Leeren lässt alte Exporte stehen');
+        result('Verweigerte Zwischenablage: echtes FASTA und sichere Leerung');
+
+        for(const width of [390,320]) {
+            app.style.width=width+'px'; await pause(50); input(app,'ATT ACT');await drawing(app);
+            const doc=app.contentDocument;
+            assert(doc.documentElement.scrollWidth<=width+1,'Seite läuft horizontal über bei '+width+' px');
+            assert(field(app,'chemCanvas').getBoundingClientRect().width<=field(app,'chemWindow').clientWidth+1,'Kurzes Peptid läuft mobil über');
+        }
+        result('Responsive Ansichten 390/320 px ohne Seitenüberlauf; IT passt in das Strukturfenster');
+
+        const csp='<meta http-equiv="Content-Security-Policy" content="script-src \'unsafe-inline\'">';
+        await loadFrame(failure,source.replace('<head>','<head>'+csp));
+        input(failure,'ATG GCT TAA');
+        await until(()=>!field(failure,'btnRetryDrawing').hidden,'CDN-Fehler');
+        assert(field(failure,'out1').textContent==='MA' && !field(failure,'btnCopySmiles').disabled && field(failure,'btnDownloadImg').disabled,'CDN-Ausfall blockiert Text oder zeigt altes Bild');
+        result('Blockiertes CDN: Übersetzung/FASTA/SMILES nutzbar, Bildexport gesperrt');
+
+        const slow='<script>window.__append=document.head.append;document.head.append=function(...nodes){if(nodes.some(n=>n.tagName==="SCRIPT"&&n.src.includes("smiles-drawer")))return;return window.__append.apply(this,nodes)};<\/script>';
+        await loadFrame(failure,source.replace('<head>','<head>'+slow));
+        input(failure,'ATG GCT TAA');
+        await until(()=>!field(failure,'btnRetryDrawing').hidden,'8-Sekunden-Timeout',11000);
+        assert(field(failure,'out1').textContent==='MA' && !field(failure,'btnCopyFasta').disabled,'Timeout blockiert Übersetzung');
+        failure.contentDocument.head.append=failure.contentWindow.__append;
+        field(failure,'btnRetryDrawing').click();await drawing(failure);
+        result('CDN-Timeout nach 8 s und erfolgreicher erneuter Ladeversuch');
+
+        // Leave the real candidate in a clean, inspectable narrow preview.
+        app.style.width='390px';await loadFrame(app,source);input(app,'ATT ACT');await drawing(app);
+        $('status').textContent=`BESTANDEN: ${results.length}/${results.length} Browser-Prüfgruppen.`;
+        $('report').textContent=JSON.stringify({status:'PASS',groups:results.length,results},null,2);
+    } catch(error) {
+        const li=document.createElement('li');li.className='fail';li.textContent='FEHLER · '+error.message;$('results').append(li);
+        $('status').textContent='Browserprüfung fehlgeschlagen: '+error.message;
+        $('report').textContent=JSON.stringify({status:'FAIL',completed:results.length,error:error.message,results},null,2);
+    } finally { $('run').disabled=false; }
+}
+$('run').addEventListener('click',run);
+</script>
+</html>
