@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GENLAB V0.1a – DNA zu Peptid · Prüffassung</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #2980b9;
+            --bg: #ecf0f1;
+            --header-bg: #fff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            height: 100vh; 
+            background: var(--bg); 
+            color: var(--primary);
+            overflow: hidden; 
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: white; z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem; color: #7f8c8d;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--header-bg);
+            padding: 15px 20px;
+            border-bottom: 3px solid var(--accent);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            text-align: center;
+        }
+        h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+        h4 { margin: 5px 0 0 0; font-size: 0.9rem; color: #7f8c8d; font-weight: normal; font-style: italic; }
+
+        /* LAYOUT */
+        .container {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* SIDEBAR (Desktop) */
+        #sidebar { 
+            width: 260px; 
+            background: #fff; 
+            border-radius: 8px;
+            overflow-y: auto; 
+            padding: 15px;
+            flex-shrink: 0;
+            display: none; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        @media (min-width: 900px) { #sidebar { display: block; } }
+
+        .aa-card { 
+            border: 1px solid #eee; 
+            padding: 8px; 
+            margin-bottom: 8px; 
+            border-radius: 6px; 
+            background: #fdfdfd; 
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .aa-card:hover { border-color: var(--accent); transform: translateX(3px); }
+        .aa-header { font-weight: bold; display: flex; justify-content: space-between; color: var(--accent); }
+
+        /* MAIN */
+        #main { 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .card { 
+            background: #fff; 
+            padding: 15px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+        }
+
+        /* INPUT */
+        .dna-input { 
+            width: 100%; 
+            font-family: 'Courier New', monospace; 
+            font-size: 1.4rem; 
+            padding: 10px; 
+            border: 2px solid #bdc3c7; 
+            border-radius: 4px; 
+            text-transform: uppercase; 
+            color: var(--primary);
+            box-sizing: border-box; 
+        }
+        .dna-input:focus { border-color: var(--accent); outline: none; }
+        
+        /* CHEMIE FENSTER */
+        .chem-window {
+            width: 100%;
+            height: 500px; 
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            overflow-x: auto; 
+            overflow-y: hidden; 
+            background: #ffffff;
+            position: relative;
+            margin-bottom: 15px;
+            display: flex;       
+            align-items: center; /* Vertikal zentrieren */
+        }
+        
+        #chemCanvas { display: block; background-color: #ffffff; }
+
+        /* DATEN OUTPUT */
+        .data-row { 
+            display: flex; align-items: center; gap: 10px; margin-bottom: 8px; 
+            font-family: monospace; font-size: 0.9rem; 
+        }
+        .label { font-weight: bold; min-width: 80px; color: #7f8c8d; }
+        .value { 
+            background: #f0f2f5; padding: 4px 8px; border-radius: 4px; 
+            color: #2c3e50; white-space: nowrap; overflow: hidden; 
+            text-overflow: ellipsis; flex-grow: 1;
+        }
+
+        /* BUTTONS */
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        button, .btn-link { 
+            padding: 8px 16px; border: none; border-radius: 5px; 
+            cursor: pointer; font-size: 0.9rem; display: inline-flex; 
+            align-items: center; gap: 5px; color: white; background: var(--accent);
+            text-decoration: none; transition: 0.2s;
+        }
+        button:hover, .btn-link:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-opt { background: #e67e22; }
+        .btn-colab { background: #27ae60; }
+
+
+        /* V0.1a: existing layout retained; validation and readable output added. */
+        * { box-sizing: border-box; }
+        #main { min-width: 0; }
+        h2 { font-size: 1.12rem; margin: 0 0 12px; }
+        h3 { font-size: 1rem; }
+        .version { display: inline-block; margin-top: 7px; padding: 3px 10px;
+            border-radius: 12px; background: #e8f2f8; color: #235e83; font-size: .8rem; }
+        .settings { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+        .settings label { display: flex; flex-direction: column; gap: 5px; font-size: .86rem; font-weight: 600; }
+        select { max-width: 100%; padding: 8px; border: 1px solid #a9b7c0; border-radius: 4px;
+            font: inherit; background: white; color: var(--primary); }
+        .dna-input { min-height: 85px; resize: vertical; text-transform: none; font-size: 1.2rem; }
+        .hint { font-size: .88rem; line-height: 1.5; color: #495b69; margin: 9px 0; }
+        .message { padding: 9px 12px; border-left: 4px solid #2980b9; background: #edf5fa;
+            margin-top: 10px; font-size: .92rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .message.warning { border-color: #b96b0a; background: #fff4e0; color: #774609; }
+        .message.error { border-color: #b53b32; background: #fff0ee; color: #912f28; }
+        [hidden] { display: none !important; }
+        .data-row { align-items: flex-start; }
+        .label { min-width: 100px; padding-top: 4px; }
+        .value { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+            max-height: 9rem; overflow: auto; text-overflow: clip; line-height: 1.5; }
+        .summary { font-size: .95rem; font-weight: 600; margin: 10px 0; }
+        .chem-window { height: 390px; }
+        #chemCanvas { flex-shrink: 0; }
+        .toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+        button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+        button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible {
+            outline: 3px solid #dc8709; outline-offset: 3px; }
+        details { margin-top: 12px; }
+        summary { cursor: pointer; font-size: .92rem; font-weight: 600; line-height: 1.5; }
+        .details-content { margin-top: 10px; font-size: .9rem; line-height: 1.5; }
+        .details-content p { margin: 7px 0; overflow-wrap: anywhere; }
+        .table-wrap { overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+        caption { text-align: left; padding: 9px 0; font-weight: 600; }
+        th, td { padding: 7px; border: 1px solid #d8e1e6; text-align: left; white-space: nowrap; }
+        th { background: #edf3f7; }
+        .stop-cell { background: #fff2dc; font-weight: 600; }
+        #exportFallback { width: 100%; min-height: 85px; font-family: monospace; }
+        .model-note { font-size: .88rem; line-height: 1.55; }
+        .model-note a { color: #176290; }
+        @media (max-width: 899px) {
+            body { height: auto; min-height: 100vh; overflow: auto; }
+            .container { display: block; padding: 10px; overflow: visible; }
+            #main { overflow: visible; }
+            .card { padding: 12px; }
+            header { padding: 12px; }
+            h1 { font-size: 1.25rem; }
+            .settings { gap: 9px; }
+            .settings label { flex: 1 1 160px; }
+            .data-row { flex-direction: column; gap: 3px; }
+            .value { width: 100%; }
+            .chem-window { height: 330px; }
+            button, .btn-link { min-height: 42px; }
+        }
+        @media print {
+            body { height: auto; overflow: visible; }
+            .container, #main { display: block; overflow: visible; }
+            #sidebar, .btn-group, #btnOptimize, #btnRetryDrawing { display: none; }
+            .card { break-inside: avoid; }
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <h1>GENLAB – vom genetischen Code zum Peptid</h1>
+        <h4>Erstellt von Mag. Erich Kerzendorfer mit Hilfe von Gemini PRO</h4>
+        <span class="version">V0.1a · Prüffassung zur Autorenabnahme</span>
+    </header>
+    <div class="container">
+        <aside id="sidebar" aria-label="Aminosäuren und DNA-Codons">
+            <h2>Aminosäuren</h2>
+            <p class="hint">Standardcodes · DNA 5′ → 3′</p>
+            <div id="aa-list"></div>
+        </aside>
+        <main id="main">
+            <section class="card" aria-labelledby="inputHeading">
+                <h2 id="inputHeading">1. Sequenz eingeben</h2>
+                <div class="settings">
+                    <label>Eingabetyp
+                        <select id="inputType">
+                            <option value="DNA">Codierende DNA · 5′ → 3′</option>
+                            <option value="RNA">mRNA · 5′ → 3′</option>
+                        </select>
+                    </label>
+                    <label>Übersetzung
+                        <select id="translationMode">
+                            <option value="fragment">Fragment · ohne Startpflicht</option>
+                            <option value="cds">Vollständige CDS prüfen</option>
+                        </select>
+                    </label>
+                    <label>Leserahmen
+                        <select id="readingFrame">
+                            <option value="1">1 · ab Base 1</option>
+                            <option value="2">2 · ab Base 2</option>
+                            <option value="3">3 · ab Base 3</option>
+                        </select>
+                    </label>
+                </div>
+                <label for="dnaInput" id="inputLabel">Codierender DNA-Strang, 5′ → 3′ (A, C, G, T)</label>
+                <textarea id="dnaInput" class="dna-input" rows="2" placeholder="Zum Beispiel: ATG GCT TAA" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="inputHelp modeHelp statusMsg"></textarea>
+                <p class="hint" id="inputHelp">Leerzeichen und Zeilenumbrüche sind erlaubt. Fehlerhafte Zeichen bleiben sichtbar und werden mit Position gemeldet. Synthetisches Beispiel: ATG GCT TAA.</p>
+                <p class="hint" id="modeHelp"></p>
+                <div id="statusMsg" class="message" role="status" aria-live="polite">Bitte eine Sequenz eingeben.</div>
+                <details id="sequenceDetails">
+                    <summary>Normalisierte Sequenz, mRNA und Stop-/Restabschnitte</summary>
+                    <div class="details-content" id="translationDetails"></div>
+                </details>
+            </section>
+            <section class="card" aria-labelledby="outputHeading">
+                <div class="toolbar">
+                    <h2 id="outputHeading">2. Struktur &amp; Daten</h2>
+                    <button class="btn-opt" id="btnOptimize" disabled title="2D-Zeichnung vergrößern">Optimieren &amp; Zoom</button>
+                </div>
+                <p class="summary" id="sequenceSummary">Noch keine Übersetzung.</p>
+                <div id="drawingStatus" class="message" role="status" aria-live="polite" hidden></div>
+                <button id="btnRetryDrawing" type="button" hidden>Zeichenbibliothek erneut laden</button>
+                <div class="chem-window" id="chemWindow">
+                    <canvas id="chemCanvas" role="img" aria-label="2D-Struktur des übersetzten Peptids"></canvas>
+                </div>
+                <div class="data-row"><span class="label">3-Letter:</span><span id="out3" class="value">–</span></div>
+                <div class="data-row"><span class="label">1-Letter:</span><span id="out1" class="value">–</span></div>
+                <div class="data-row"><span class="label">SMILES:</span><span id="outSmiles" class="value" style="font-size:.8rem">–</span></div>
+                <div class="btn-group">
+                    <button id="btnCopySequence" disabled>Sequenz kopieren</button>
+                    <button id="btnCopyFasta" disabled>FASTA kopieren</button>
+                    <button id="btnDownloadFasta" disabled>FASTA herunterladen</button>
+                    <button id="btnCopySmiles" disabled>SMILES kopieren</button>
+                    <button id="btnCopyImg" disabled>Bild kopieren</button>
+                    <button id="btnDownloadImg" disabled>PNG herunterladen</button>
+                    <a href="https://colab.research.google.com/github/sokrypton/ColabFold/blob/main/AlphaFold2.ipynb" target="_blank" rel="noopener noreferrer" class="btn-link btn-colab">ColabFold ↗</a>
+                </div>
+                <div id="exportStatus" class="message" role="status" aria-live="polite" hidden></div>
+                <label id="exportFallbackLabel" for="exportFallback" class="hint" hidden>Zum manuellen Kopieren auswählen:</label>
+                <textarea id="exportFallback" readonly hidden></textarea>
+                <p class="hint">ColabFold ist ein externer Dienst zur Strukturvorhersage. Der Link überträgt keine Sequenz. Kurze Übungspeptide sind kein verlässliches Beispiel für eine stabile Proteinfaltung.</p>
+            </section>
+            <section class="card model-note" aria-labelledby="modelHeading">
+                <h2 id="modelHeading">Modell &amp; Quellen</h2>
+                <p>Die Übersetzung verwendet den <strong>genetischen Standardcode (NCBI-Tabelle 1)</strong>. Die chemische Struktur wird regelbasiert aus der Sequenz aufgebaut. Dies ist keine KI-Strukturvorhersage.</p>
+                <p>Gezeichnet wird ein lineares Peptid mit freiem N- und C-Terminus und formal neutralen Gruppen. Die Protonierung bei einem bestimmten pH-Wert wird nicht berechnet. Die Seitenketten von L-Isoleucin und L-Threonin enthalten jeweils ein zusätzliches definiertes Stereozentrum. Glycin ist achiral; L-Cystein besitzt am α-C die R-Konfiguration.</p>
+                <p>Für n Aminosäuren entstehen n−1 Peptidbindungen. Die entsprechende formale Stoffbilanz lautet: Summe der freien Aminosäuren minus (n−1) H₂O. Sie beschreibt die Zusammensetzung, nicht den Mechanismus der ribosomalen Proteinsynthese.</p>
+                <p>Die 2D-Ansicht und der SMILES-Export sind auf <strong>30 Aminosäuren</strong> begrenzt. Längere übersetzte Sequenzen bleiben vollständig als Text und FASTA verfügbar. Es erfolgt keine stille Kürzung. Eingaben sind auf 30.000 Basen begrenzt.</p>
+                <details>
+                    <summary>Alle 64 Codons und standardisierte Aminosäurekürzel</summary>
+                    <p class="hint">Codons der codierenden DNA (5′ → 3′). Für mRNA wird T durch U ersetzt. Stopcodons sind keine Aminosäuren.</p>
+                    <div class="table-wrap"><table id="codonTable"><caption>Standardcode · NCBI-Tabelle 1</caption></table></div>
+                </details>
+                <details>
+                    <summary>Fachquellen und Grenzen der CDS-Prüfung</summary>
+                    <p>Die CDS-Prüfung verlangt im gewählten Leserahmen ATG (DNA) beziehungsweise AUG (mRNA) am Anfang und ein Stopcodon am Ende. Basen nach dem ersten Stop sind bei einer vollständigen CDS nicht zulässig. Alternative biologische Initiationscodons, Spleißen, RNA-Editing, abweichende genetische Codes und Sonderfälle wie Selenocystein werden hier nicht modelliert.</p>
+                    <p><a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi#SG1" target="_blank" rel="noopener noreferrer">NCBI: genetischer Standardcode</a> · <a href="https://iupac.qmul.ac.uk/AminoAcid/tab1.html" target="_blank" rel="noopener noreferrer">IUPAC/IUB: Aminosäuren und Kürzel</a> · <a href="https://iupac.qmul.ac.uk/AminoAcid/AA3t5.html" target="_blank" rel="noopener noreferrer">IUPAC/IUB: Stereochemie</a> · <a href="https://www.ebi.ac.uk/chebi/CHEBI:17191" target="_blank" rel="noopener noreferrer">ChEBI: L-Ile</a> · <a href="https://www.ebi.ac.uk/chebi/CHEBI:16857" target="_blank" rel="noopener noreferrer">ChEBI: L-Thr</a></p>
+                    <p>2D-Zeichnung: <a href="https://github.com/reymond-group/smilesDrawer" target="_blank" rel="noopener noreferrer">SmilesDrawer</a> 2.0.1. Sequenz, FASTA und SMILES bleiben auch bei Ausfall der Zeichenbibliothek verfügbar. Die Histidinseitenkette verwendet eine neutrale Imidazol-Tautomerform.</p>
+                </details>
+            </section>
+        </main>
+    </div>
+    <noscript>GENLAB benötigt JavaScript für Übersetzung und Strukturzeichnung.</noscript>
+
+<script id="genlab-core">
+/* GENLAB V0.1a: pure, independently testable translation and chemistry.
+ * Sources: NCBI transl_table=1; IUPAC/IUB amino-acid nomenclature;
+ * ChEBI:17191 (L-Ile) and ChEBI:16857 (L-Thr). See docs/V0.1a_PRUEFUNG.md.
+ */
+(() => {
+    'use strict';
+    const VERSION = '0.1a';
+    const MAX_STRUCTURE_RESIDUES = 30;
+    const MAX_BASES = 30000;
+
+    // Explicit reference table. '*' is a termination signal, never a peptide residue.
+    // All 64 entries use the coding DNA alphabet, read 5′ -> 3′.
+    const CODON_TABLE = Object.freeze({
+        TTT:'F', TTC:'F', TTA:'L', TTG:'L',
+        TCT:'S', TCC:'S', TCA:'S', TCG:'S',
+        TAT:'Y', TAC:'Y', TAA:'*', TAG:'*',
+        TGT:'C', TGC:'C', TGA:'*', TGG:'W',
+        CTT:'L', CTC:'L', CTA:'L', CTG:'L',
+        CCT:'P', CCC:'P', CCA:'P', CCG:'P',
+        CAT:'H', CAC:'H', CAA:'Q', CAG:'Q',
+        CGT:'R', CGC:'R', CGA:'R', CGG:'R',
+        ATT:'I', ATC:'I', ATA:'I', ATG:'M',
+        ACT:'T', ACC:'T', ACA:'T', ACG:'T',
+        AAT:'N', AAC:'N', AAA:'K', AAG:'K',
+        AGT:'S', AGC:'S', AGA:'R', AGG:'R',
+        GTT:'V', GTC:'V', GTA:'V', GTG:'V',
+        GCT:'A', GCC:'A', GCA:'A', GCG:'A',
+        GAT:'D', GAC:'D', GAA:'E', GAG:'E',
+        GGT:'G', GGC:'G', GGA:'G', GGG:'G'
+    });
+    const AA = Object.freeze(Object.fromEntries(Object.entries({
+        A:{name:'Alanin',three:'Ala',sidechain:'C'},
+        R:{name:'Arginin',three:'Arg',sidechain:'CCCNC(=N)N'},
+        N:{name:'Asparagin',three:'Asn',sidechain:'CC(=O)N'},
+        D:{name:'Asparaginsäure',three:'Asp',sidechain:'CC(=O)O'},
+        C:{name:'Cystein',three:'Cys',sidechain:'CS'},
+        Q:{name:'Glutamin',three:'Gln',sidechain:'CCC(=O)N'},
+        E:{name:'Glutaminsäure',three:'Glu',sidechain:'CCC(=O)O'},
+        G:{name:'Glycin',three:'Gly',sidechain:''},
+        H:{name:'Histidin',three:'His',sidechain:'CC1=CN=CN1'},
+        // These @/@@ tags depend on the N[C@@H](sidechain)C(=O) traversal below.
+        // RDKit regression tests check absolute configurations in monomers AND peptides.
+        I:{name:'Isoleucin',three:'Ile',sidechain:'[C@@H](C)CC'},
+        L:{name:'Leucin',three:'Leu',sidechain:'CC(C)C'},
+        K:{name:'Lysin',three:'Lys',sidechain:'CCCCN'},
+        M:{name:'Methionin',three:'Met',sidechain:'CCSC'},
+        F:{name:'Phenylalanin',three:'Phe',sidechain:'CC1=CC=CC=C1'},
+        P:{name:'Prolin',three:'Pro',sidechain:null},
+        S:{name:'Serin',three:'Ser',sidechain:'CO'},
+        T:{name:'Threonin',three:'Thr',sidechain:'[C@H](O)C'},
+        W:{name:'Tryptophan',three:'Trp',sidechain:'CC1=CNC2=CC=CC=C12'},
+        Y:{name:'Tyrosin',three:'Tyr',sidechain:'CC1=CC=C(O)C=C1'},
+        V:{name:'Valin',three:'Val',sidechain:'C(C)C'}
+    }).map(([key,value]) => [key,Object.freeze(value)])));
+
+    function translate(raw, options = {}) {
+        const {alphabet = 'DNA', mode = 'fragment', frame = 1} = options;
+        const r = {ok:false, sequence:'', sequence3:'', normalized:'', rna:'',
+            alphabet, mode, frame, skipped:'', remainder:'', afterStop:'', stop:null,
+            warnings:[], errors:[], invalid:[], empty:false};
+        if (!['DNA','RNA'].includes(alphabet) || !['fragment','cds'].includes(mode) ||
+            !Number.isInteger(frame) || frame < 1 || frame > 3) {
+            r.errors.push('Ungültiger Eingabetyp, Modus oder Leserahmen.');
+            return r;
+        }
+        if (typeof raw !== 'string' || raw.length > MAX_BASES * 10) {
+            r.errors.push('Eingabe zu groß. Bitte höchstens 30.000 Basen verwenden.');
+            return r;
+        }
+        const allowed = alphabet === 'DNA' ? /^[ACGT]$/ : /^[ACGU]$/;
+        let inputPosition = 0, sequencePosition = 0, invalidCount = 0;
+        for (const character of raw) {
+            inputPosition++;
+            if (/\s/u.test(character)) continue;
+            sequencePosition++;
+            const upper = character.toUpperCase();
+            if (!allowed.test(upper)) {
+                invalidCount++;
+                if (r.invalid.length < 8) r.invalid.push({character, inputPosition, sequencePosition});
+            }
+            r.normalized += upper;
+        }
+        if (sequencePosition > MAX_BASES) {
+            r.normalized = '';
+            r.errors.push('Eingabe zu lang: maximal 30.000 Basen; die Sequenz wurde nicht gekürzt.');
+            return r;
+        }
+        if (invalidCount) {
+            r.errors.push('Ungültige Zeichen: ' + r.invalid.map(x =>
+                `„${x.character}“ an Position ${x.sequencePosition} ohne Leerraum (Eingabezeichen ${x.inputPosition})`
+            ).join('; ') + (invalidCount > r.invalid.length ? `; insgesamt ${invalidCount} Fehler` : '') +
+                '. Keine Übersetzung. Bitte Eingabe oder DNA/mRNA-Modus korrigieren.');
+            return r;
+        }
+        if (!r.normalized) { r.empty = true; return r; }
+        r.rna = r.normalized.replace(/T/g, 'U');
+        const offset = frame - 1;
+        r.skipped = r.normalized.slice(0, offset);
+        const codingDNA = r.normalized.replace(/U/g, 'T');
+        const fragment = codingDNA.slice(offset);
+        let residues = '';
+        for (let i = 0; i + 2 < fragment.length; i += 3) {
+            const codon = fragment.slice(i, i + 3);
+            const aa = CODON_TABLE[codon];
+            if (aa === '*') {
+                r.stop = {codon: r.normalized.slice(offset + i, offset + i + 3),
+                    position: offset + i + 1, index: i / 3};
+                r.afterStop = r.normalized.slice(offset + i + 3);
+                break;
+            }
+            residues += aa;
+        }
+        // An incomplete triplet BEFORE termination is distinct from downstream sequence.
+        if (!r.stop) r.remainder = r.normalized.slice(offset + fragment.length - fragment.length % 3);
+        if (r.skipped) r.warnings.push(`${r.skipped.length} Base(n) vor dem gewählten Leserahmen nicht übersetzt: ${r.skipped}.`);
+        if (r.remainder) r.warnings.push(`Unvollständiges Endcodon: ${r.remainder} (${r.remainder.length} Restbase(n)); nicht übersetzt.`);
+        if (r.afterStop) r.warnings.push(`${r.afterStop.length} Base(n) nach dem ersten Stopcodon werden nicht übersetzt; siehe Stop-/Restabschnitte.`);
+        if (mode === 'cds') {
+            if (fragment.slice(0, 3) !== 'ATG') r.errors.push(`CDS-Prüfung: Der gewählte Leserahmen muss mit ${alphabet === 'DNA' ? 'ATG' : 'AUG'} beginnen (vereinfachte Startregel).`);
+            if (!r.stop) r.errors.push('CDS-Prüfung: Ein abschließendes Stopcodon fehlt.');
+            if (r.remainder) r.errors.push('CDS-Prüfung: Das Endcodon ist unvollständig.');
+            if (r.afterStop) r.errors.push('CDS-Prüfung: Basen nach dem ersten Stop; die Eingabe ist keine vollständige CDS. Folgeabschnitt sichtbar, Exporte gesperrt.');
+        }
+        if (r.errors.length) return r;
+        r.ok = true;
+        r.sequence = residues;
+        r.sequence3 = Array.from(residues, aa => AA[aa].three).join('–');
+        return r;
+    }
+
+    function checkPeptide(sequence) {
+        if (typeof sequence !== 'string' || !/^[ACDEFGHIKLMNPQRSTVWY]+$/.test(sequence)) {
+            throw new Error('Erwartet wird eine nichtleere Sequenz der 20 Standardaminosäuren ohne Stopzeichen.');
+        }
+    }
+    function buildSmiles(sequence) {
+        checkPeptide(sequence);
+        let smiles = '';
+        for (const aa of sequence) {
+            if (aa === 'P') smiles += 'N1[C@@H](CCC1)C(=O)';
+            else if (aa === 'G') smiles += 'NCC(=O)';
+            else smiles += `N[C@@H](${AA[aa].sidechain})C(=O)`;
+        }
+        return smiles + 'O';
+    }
+    function makeFasta(sequence, metadata = {}) {
+        checkPeptide(sequence);
+        const alphabet = metadata.alphabet === 'RNA' ? 'RNA' : 'DNA';
+        const mode = metadata.mode === 'cds' ? 'CDS' : 'fragment';
+        const frame = [1,2,3].includes(metadata.frame) ? metadata.frame : 1;
+        const header = `>GENLAB_v0_1a_${mode} source=user_input alphabet=${alphabet} frame=${frame} length=${sequence.length} genetic_code=1`;
+        return header + '\n' + sequence.match(/.{1,80}/g).join('\n') + '\n';
+    }
+    globalThis.GenlabCore = Object.freeze({VERSION, MAX_STRUCTURE_RESIDUES, MAX_BASES,
+        AA, CODON_TABLE, translate, buildSmiles, makeFasta});
+})();
+
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+    const core = globalThis.GenlabCore;
+    const $ = id => document.getElementById(id);
+    const state = {revision:0, result:null, smiles:'', drawn:false, drawTimer:null};
+    const outputButtons = ['btnCopySequence','btnCopyFasta','btnDownloadFasta',
+        'btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize'];
+    let libraryState = 'idle', libraryAttempt = 0;
+
+    function message(id, text, level = '') {
+        const element = $(id);
+        element.textContent = text;
+        element.className = 'message' + (level ? ' ' + level : '');
+        element.hidden = !text;
+    }
+    function resetCanvas(label = 'Bitte eine gültige Sequenz eingeben.') {
+        const canvas = $('chemCanvas');
+        canvas.width = Math.max(280, $('chemWindow').clientWidth - 2);
+        canvas.height = Math.max(250, $('chemWindow').clientHeight - 2);
+        canvas.style.width = canvas.width + 'px';
+        canvas.style.height = canvas.height + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#657786';
+        ctx.font = '15px sans-serif';
+        ctx.fillText(label, 18, Math.round(canvas.height / 2));
+        canvas.setAttribute('aria-label', label);
+    }
+    function invalidateOutput() {
+        state.revision++;
+        clearTimeout(state.drawTimer);
+        state.result = null;
+        state.smiles = '';
+        state.drawn = false;
+        outputButtons.forEach(id => $(id).disabled = true);
+        ['out1','out3','outSmiles'].forEach(id => $(id).textContent = '–');
+        $('sequenceSummary').textContent = 'Noch keine gültige Übersetzung.';
+        $('translationDetails').replaceChildren();
+        $('exportFallback').value = '';
+        $('exportFallback').hidden = true;
+        $('exportFallbackLabel').hidden = true;
+        message('exportStatus', '');
+        message('drawingStatus', '');
+        resetCanvas();
+    }
+    function addDetail(label, value) {
+        const p = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = label + ': ';
+        p.append(strong, document.createTextNode(value || '–'));
+        $('translationDetails').append(p);
+    }
+    function updateInputLabels() {
+        const rna = $('inputType').value === 'RNA';
+        $('inputLabel').textContent = rna ? 'mRNA, 5′ → 3′ (A, C, G, U)' : 'Codierender DNA-Strang, 5′ → 3′ (A, C, G, T)';
+        $('dnaInput').placeholder = rna ? 'Zum Beispiel: AUG GCU UAA' : 'Zum Beispiel: ATG GCT TAA';
+        $('inputHelp').textContent = 'Leerzeichen und Zeilenumbrüche sind erlaubt. Fehlerhafte Zeichen bleiben sichtbar und werden mit Position gemeldet. Synthetisches Beispiel: ' + (rna ? 'AUG GCU UAA.' : 'ATG GCT TAA.');
+        $('modeHelp').textContent = $('translationMode').value === 'cds'
+            ? `Vollständige CDS ab dem gewählten Leserahmen: ${rna ? 'AUG' : 'ATG'} am Anfang, Stop am Ende, keine Restbasen. Dies ist eine vereinfachte Startregel; alternative biologische Starts werden nicht geprüft.`
+            : 'Fragment: kein Startcodon erforderlich. Vollständige Codons werden bis zum ersten Stop übersetzt. Restbasen und der Abschnitt nach Stop werden ausgewiesen.';
+    }
+    function processInput() {
+        invalidateOutput();
+        updateInputLabels();
+        const result = core.translate($('dnaInput').value, {
+            alphabet:$('inputType').value, mode:$('translationMode').value,
+            frame:Number($('readingFrame').value)
+        });
+        state.result = result;
+        if (result.rna) {
+            addDetail('Normalisierte Eingabe (5′ → 3′)', result.normalized);
+            addDetail('mRNA (5′ → 3′)', result.rna);
+            addDetail('Vor dem Leserahmen nicht übersetzt', result.skipped);
+            addDetail('Stop', result.stop ? `${result.stop.codon} · Codon ${result.stop.index + 1} im Leserahmen · ab Base ${result.stop.position} der normalisierten Eingabe` : 'Kein Stopcodon im Leserahmen');
+            addDetail('Nach dem ersten Stop nicht übersetzt', result.afterStop);
+            addDetail('Unvollständiges Endcodon vor einem Stop', result.remainder);
+        }
+        if (!result.ok) {
+            message('statusMsg', result.empty ? 'Bitte eine Sequenz eingeben.' : result.errors.join('\n'), result.empty ? '' : 'error');
+            $('dnaInput').setAttribute('aria-invalid', result.empty ? 'false' : 'true');
+            if (result.stop || result.afterStop) $('sequenceDetails').open = true;
+            $('sequenceSummary').textContent = result.empty ? 'Noch keine Übersetzung.' : 'Keine gültige Übersetzung · Exporte gesperrt.';
+            return;
+        }
+        $('dnaInput').setAttribute('aria-invalid', 'false');
+        const count = result.sequence.length;
+        const stopText = result.stop ? ` Stop ${result.stop.codon} ab Base ${result.stop.position}; Stop ist keine Aminosäure.` : ' Kein Stopcodon im Leserahmen.';
+        const baseText = result.mode === 'cds' ? 'CDS-Prüfung bestanden (vereinfachte Startregel).' : 'Fragmentübersetzung.';
+        message('statusMsg', baseText + stopText + (result.warnings.length ? '\n' + result.warnings.join('\n') : ''), result.warnings.length ? 'warning' : '');
+        if (!count) {
+            $('sequenceSummary').textContent = '0 Aminosäuren · keine Peptidstruktur.';
+            resetCanvas('Keine Aminosäure vor Stop oder im gewählten Leserahmen.');
+            return;
+        }
+        $('out1').textContent = result.sequence;
+        $('out3').textContent = result.sequence3;
+        $('sequenceSummary').textContent = `${count} Aminosäure${count === 1 ? '' : 'n'} · ${count - 1} Peptidbindung${count === 2 ? '' : 'en'} · formale Bilanz: ${count - 1} H₂O`;
+        ['btnCopySequence','btnCopyFasta','btnDownloadFasta'].forEach(id => $(id).disabled = false);
+        if (count > core.MAX_STRUCTURE_RESIDUES) {
+            message('drawingStatus', `Die vollständige Sequenz enthält ${count} Aminosäuren. Die 2D-Ansicht und SMILES sind auf ${core.MAX_STRUCTURE_RESIDUES} Aminosäuren begrenzt. Text und FASTA enthalten alle ${count} Aminosäuren. Für eine Strukturformel bitte ein kurzes Fragment eingeben.`, 'warning');
+            resetCanvas('Lange Sequenz: vollständiger Text- und FASTA-Export verfügbar.');
+            return;
+        }
+        state.smiles = core.buildSmiles(result.sequence);
+        $('outSmiles').textContent = state.smiles;
+        $('btnCopySmiles').disabled = false;
+        scheduleDrawing();
+    }
+    function scheduleDrawing(optimize = false) {
+        clearTimeout(state.drawTimer);
+        if (!state.smiles) return;
+        if (libraryState !== 'ready') {
+            message('drawingStatus', libraryState === 'failed'
+                ? 'Die Zeichenbibliothek ist nicht verfügbar. Sequenz, FASTA und SMILES funktionieren weiterhin. Für die Zeichnung bitte erneut laden.'
+                : 'Die Zeichenbibliothek wird geladen. Sequenz, FASTA und SMILES sind bereits verfügbar.', libraryState === 'failed' ? 'warning' : '');
+            return;
+        }
+        const revision = state.revision;
+        // Debounce only the expensive 2D rendering; translation and invalidation are immediate.
+        state.drawTimer = setTimeout(() => {
+            if (revision !== state.revision || !state.smiles) return;
+            drawCurrent(optimize, revision);
+        }, 160);
+    }
+    function drawCurrent(optimize, revision) {
+        state.drawn = false;
+        ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = true);
+        const canvas = $('chemCanvas'), win = $('chemWindow');
+        const width = Math.max(280, win.clientWidth - 2, state.result.sequence.length * (optimize ? 100 : 70));
+        const height = Math.max(320, win.clientHeight - 2);
+        canvas.width = width;
+        canvas.height = height;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        const failed = () => {
+            if (revision !== state.revision) return;
+            state.drawn = false;
+            resetCanvas('Strukturzeichnung fehlgeschlagen; SMILES bleibt verfügbar.');
+            message('drawingStatus', 'Die 2D-Zeichnung konnte nicht erstellt werden. Sequenz, FASTA und validierter SMILES bleiben verfügbar.', 'error');
+        };
+        try {
+            const drawer = new SmilesDrawer.Drawer({width, height,
+                bondThickness:optimize ? 1.5 : 1.1, bondLength:optimize ? 30 : 20,
+                shortBondLength:.85, fontSize:optimize ? 14 : 11, padding:20,
+                experimentalSSSR:true, overlapResolutionIterations:optimize ? 6 : 1});
+            SmilesDrawer.parse(state.smiles, tree => {
+                if (revision !== state.revision) return;
+                try {
+                    drawer.draw(tree, 'chemCanvas', 'light', false);
+                    win.scrollLeft = 0;
+                    state.drawn = true;
+                    canvas.setAttribute('aria-label', `2D-Struktur: ${state.result.sequence3}; formal neutrales Peptid mit ${state.result.sequence.length} Aminosäuren`);
+                    ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = false);
+                    message('drawingStatus', '');
+                } catch (_) { failed(); }
+            }, failed);
+        } catch (_) { failed(); }
+    }
+    function loadDrawingLibrary() {
+        if (libraryState === 'loading') return;
+        if (globalThis.SmilesDrawer && typeof globalThis.SmilesDrawer.Drawer === 'function') {
+            libraryState = 'ready';
+            $('btnRetryDrawing').hidden = true;
+            scheduleDrawing();
+            return;
+        }
+        libraryState = 'loading';
+        $('btnRetryDrawing').hidden = true;
+        const attempt = ++libraryAttempt;
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/smiles-drawer@2.0.1/dist/smiles-drawer.min.js';
+        script.async = true;
+        const finish = success => {
+            if (attempt !== libraryAttempt) return;
+            clearTimeout(timeout);
+            script.onload = script.onerror = null;
+            libraryState = success ? 'ready' : 'failed';
+            $('btnRetryDrawing').hidden = success;
+            if (!success) script.remove();
+            scheduleDrawing();
+        };
+        const timeout = setTimeout(() => finish(false), 8000);
+        script.onload = () => finish(Boolean(globalThis.SmilesDrawer && typeof globalThis.SmilesDrawer.Drawer === 'function'));
+        script.onerror = () => finish(false);
+        document.head.append(script);
+        scheduleDrawing();
+    }
+    async function copyText(text, description) {
+        if (!text) return;
+        const revision = state.revision;
+        try {
+            if (!navigator.clipboard || !globalThis.isSecureContext) throw new Error('Clipboard unavailable');
+            await navigator.clipboard.writeText(text);
+            if (revision === state.revision) {
+                $('exportFallback').value = '';
+                $('exportFallback').hidden = true;
+                $('exportFallbackLabel').hidden = true;
+                message('exportStatus', description + ' kopiert.');
+            }
+        } catch (_) {
+            if (revision !== state.revision) return;
+            $('exportFallback').value = text;
+            $('exportFallback').hidden = false;
+            $('exportFallbackLabel').hidden = false;
+            $('exportFallback').focus();
+            $('exportFallback').select();
+            message('exportStatus', 'Automatisches Kopieren ist hier nicht verfügbar. Den markierten Text mit Strg+C bzw. ⌘C kopieren; FASTA kann auch heruntergeladen werden.', 'warning');
+        }
+    }
+    function download(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function currentFasta() {
+        return state.result && state.result.ok && state.result.sequence
+            ? core.makeFasta(state.result.sequence, state.result) : '';
+    }
+    function imageBlob() {
+        return new Promise((resolve, reject) => {
+            const source = $('chemCanvas'), canvas = document.createElement('canvas');
+            canvas.width = source.width;
+            canvas.height = source.height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(source, 0, 0);
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
+        });
+    }
+    async function exportImage(copy) {
+        if (!state.drawn) return;
+        const revision = state.revision;
+        try {
+            const blob = await imageBlob();
+            if (revision !== state.revision || !state.drawn) return;
+            if (copy) {
+                if (!navigator.clipboard || !globalThis.ClipboardItem || !globalThis.isSecureContext) throw new Error('Clipboard unavailable');
+                await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+                if (revision === state.revision) message('exportStatus', 'Strukturbild mit weißem Hintergrund kopiert.');
+            } else {
+                download(blob, 'GENLAB_v0.1a_Peptid.png');
+                message('exportStatus', 'PNG-Download gestartet.');
+            }
+        } catch (_) {
+            if (revision === state.revision) message('exportStatus', copy
+                ? 'Bildkopie nicht verfügbar oder nicht erlaubt. Bitte „PNG herunterladen“ verwenden.'
+                : 'PNG-Export fehlgeschlagen. Bitte die Struktur erneut zeichnen.', 'warning');
+        }
+    }
+
+    // Display data come from the same explicit, independently verified reference table.
+    for (const aa of Object.keys(core.AA).sort()) {
+        const data = core.AA[aa], card = document.createElement('div');
+        card.className = 'aa-card';
+        const title = document.createElement('div');
+        title.className = 'aa-header';
+        title.textContent = `${data.name} · ${data.three} (${aa})`;
+        const codons = document.createElement('div');
+        codons.textContent = Object.keys(core.CODON_TABLE).filter(c => core.CODON_TABLE[c] === aa).join(', ');
+        card.append(title, codons);
+        $('aa-list').append(card);
+    }
+    const thead = document.createElement('thead'), tr = document.createElement('tr');
+    for (const label of ['Erste 2 Basen','3. Base T','3. Base C','3. Base A','3. Base G']) {
+        const th = document.createElement('th');
+        th.scope = 'col'; th.textContent = label; tr.append(th);
+    }
+    thead.append(tr);
+    const tbody = document.createElement('tbody');
+    for (const first of 'TCAG') for (const second of 'TCAG') {
+        const row = document.createElement('tr'), th = document.createElement('th');
+        th.scope = 'row'; th.textContent = first + second; row.append(th);
+        for (const third of 'TCAG') {
+            const codon = first + second + third, aa = core.CODON_TABLE[codon], cell = document.createElement('td');
+            cell.textContent = `${codon}: ${aa === '*' ? 'Stop' : `${core.AA[aa].three} (${aa})`}`;
+            if (aa === '*') cell.className = 'stop-cell';
+            row.append(cell);
+        }
+        tbody.append(row);
+    }
+    $('codonTable').append(thead, tbody);
+
+    $('dnaInput').addEventListener('input', processInput);
+    ['inputType','translationMode','readingFrame'].forEach(id => $(id).addEventListener('change', processInput));
+    $('btnOptimize').addEventListener('click', () => scheduleDrawing(true));
+    $('btnRetryDrawing').addEventListener('click', loadDrawingLibrary);
+    $('btnCopySequence').addEventListener('click', () => copyText(state.result && state.result.ok ? state.result.sequence : '', 'Aminosäuresequenz'));
+    $('btnCopyFasta').addEventListener('click', () => copyText(currentFasta(), 'FASTA mit Header'));
+    $('btnDownloadFasta').addEventListener('click', () => {
+        const fasta = currentFasta();
+        if (!fasta) return;
+        download(new Blob([fasta], {type:'text/plain;charset=utf-8'}), 'GENLAB_v0.1a_Peptid.fasta');
+        message('exportStatus', 'FASTA-Download gestartet.');
+    });
+    $('btnCopySmiles').addEventListener('click', () => copyText(state.smiles, 'SMILES'));
+    $('btnCopyImg').addEventListener('click', () => exportImage(true));
+    $('btnDownloadImg').addEventListener('click', () => exportImage(false));
+    processInput();
+    loadDrawingLibrary();
+});
+
+</script>
+</body>
+</html>
