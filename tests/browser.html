@@ -89,7 +89,7 @@ async function run() {
         assert(field(app,'dnaInput').value.includes('N'),'N wurde entfernt');
         assert(field(app,'statusMsg').textContent.includes('Position 4'),'Fehlerposition fehlt');
         assert(field(app,'out1').textContent==='–' && field(app,'outSmiles').textContent==='–','Alte Ausgabe bleibt');
-        for(const id of ['btnCopySequence','btnCopyFasta','btnDownloadFasta','btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize']) assert(field(app,id).disabled,'Alter Export: '+id);
+        for(const id of ['btnCopySequence','btnCopyFasta','btnDownloadFasta','btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize','btnFit']) assert(field(app,id).disabled,'Alter Export: '+id);
         await pause(250);assert(field(app,'btnDownloadImg').disabled,'Verspätete Zeichnung reaktiviert Export');
         result('Ungültige Eingabe löscht alte Ergebnisse und sperrt alle Exporte');
 

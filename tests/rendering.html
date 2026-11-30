@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENLAB V0.1a – Zeichnung, Zoom und PNG-Zuschnitt</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#243746;background:#eef3f6;margin:24px}
+h1{font-size:1.4rem}button{font:inherit;padding:9px 16px;background:#216b97;color:#fff;border:0;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.5}li{margin:5px 0}.pass{color:#175a36}.fail{color:#a22727}.skip{color:#795800}
+iframe{display:block;border:1px solid #96a9b5;background:white;max-width:none;margin:12px 0}
+.frame-wrap{max-width:100%;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#pngPreview canvas{display:block;background:white;border:1px solid #c8d3d9;margin:12px 0}
+</style>
+<h1>GENLAB V0.1a – Zeichnung, Zoom und PNG-Zuschnitt</h1>
+<p>Gezielte Regressionstests der Autorenrückmeldung: Ile–Thr, 30 Alaninreste,
+geometrischer Zoom sowie ein verlustfreier PNG-Zuschnitt mit 16 Pixel weißem Rand.
+Die App wird unverändert in einem isolierten Frame geladen. Downloads und
+Zwischenablage werden ausschließlich dort abgefangen.</p>
+<p><strong>Grenze der Automatik:</strong> Die IT-Prüfung erkennt Überlappungen
+zwischen unabhängigen Atomtexten. Sie ersetzt keine Sichtprüfung von Keilen,
+Bindungskreuzungen oder der chemischen Lesbarkeit.</p>
+<button id="run" type="button">Darstellungsprüfung starten</button>
+<p id="status" role="status">Noch nicht gestartet.</p>
+<ol id="results"></ol>
+<pre id="report"></pre>
+<h2>Geprüfte App</h2>
+<div class="frame-wrap"><iframe id="app" title="GENLAB – Darstellungsprüfung" width="1100" height="900"></iframe></div>
+<h2>Abgefangenes IT-PNG im tatsächlichen Pixelmaßstab</h2>
+<div id="pngPreview" class="frame-wrap"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const results = [];
+const PNG_PADDING = 16;
+const INK_THRESHOLD = 245;
+function assert(condition, text) { if (!condition) throw new Error(text); }
+async function until(predicate, label, timeout=15000) {
+    const start=performance.now();
+    while (!predicate()) {
+        if (performance.now()-start>timeout) throw new Error('Zeitüberschreitung: '+label);
+        await pause(30);
+    }
+}
+function field(frame,id) { return frame.contentDocument.getElementById(id); }
+function input(frame,dna) {
+    for (const [id,value] of Object.entries({inputType:'DNA',translationMode:'fragment',readingFrame:'1'})) {
+        field(frame,id).value=value;
+        field(frame,id).dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+    }
+    field(frame,'dnaInput').value=dna;
+    field(frame,'dnaInput').dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+}
+async function drawingStable(frame) {
+    const start=performance.now();
+    while (performance.now()-start<15000) {
+        await until(()=>!field(frame,'btnDownloadImg').disabled,'fertige Rasterzeichnung');
+        const before=field(frame,'chemCanvas').toDataURL();
+        // Covers the app's drawing debounce without depending on its private state.
+        await pause(220);
+        if (!field(frame,'btnDownloadImg').disabled && before===field(frame,'chemCanvas').toDataURL()) return;
+    }
+    throw new Error('Strukturzeichnung bleibt nicht stabil');
+}
+function canvasSnapshot(canvas) {
+    const image=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+    return {width:canvas.width,height:canvas.height,pixels:image.data,
+        cssWidth:canvas.getBoundingClientRect().width,cssHeight:canvas.getBoundingClientRect().height};
+}
+function compositeWhite(pixels,index) {
+    const alpha=pixels[index+3]/255;
+    return [0,1,2].map(channel=>Math.round(pixels[index+channel]*alpha+255*(1-alpha)));
+}
+function inkBounds(snapshot) {
+    let minX=snapshot.width,minY=snapshot.height,maxX=-1,maxY=-1,count=0;
+    for (let y=0;y<snapshot.height;y++) for (let x=0;x<snapshot.width;x++) {
+        const i=(y*snapshot.width+x)*4;
+        if (Math.min(...compositeWhite(snapshot.pixels,i))>=INK_THRESHOLD) continue;
+        count++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+    }
+    assert(count>100,'Kein hinreichender Molekülinhalt im Raster');
+    return {minX,minY,maxX,maxY,width:maxX-minX+1,height:maxY-minY+1,count};
+}
+function cssInk(snapshot,bounds=inkBounds(snapshot)) {
+    return {width:bounds.width*snapshot.cssWidth/snapshot.width,
+        height:bounds.height*snapshot.cssHeight/snapshot.height};
+}
+async function decodePng(blob) {
+    assert(blob instanceof Blob || (blob && typeof blob.arrayBuffer==='function'),'Kein PNG-Blob abgefangen');
+    assert(blob.type==='image/png','Export ist kein image/png');
+    const bitmap=await createImageBitmap(blob);
+    const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();
+    return {canvas,snapshot:canvasSnapshot(canvas)};
+}
+function samePixels(first,second) {
+    if (first.width!==second.width || first.height!==second.height) return false;
+    for (let i=0;i<first.pixels.length;i++) if(first.pixels[i]!==second.pixels[i]) return false;
+    return true;
+}
+function verifyCrop(source,target) {
+    const original=inkBounds(source), exported=inkBounds(target);
+    assert(original.width===exported.width && original.height===exported.height,
+        `PNG-Inhalt verändert/skaliert: Quelle ${original.width}×${original.height}, PNG ${exported.width}×${exported.height}`);
+    const margins={left:exported.minX,top:exported.minY,right:target.width-1-exported.maxX,bottom:target.height-1-exported.maxY};
+    // Anti-aliased pixels brighter than the detection threshold may extend the
+    // crop by a pixel; the ink must still have approximately the promised border.
+    for(const [side,margin] of Object.entries(margins)) {
+        assert(Math.abs(margin-PNG_PADDING)<=2,`PNG-Rand ${side}: ${margin}px statt ${PNG_PADDING}px (±2px für Antialiasing)`);
+    }
+    const dx=exported.minX-original.minX,dy=exported.minY-original.minY;
+    let checkedPixels=0;
+    // Compare EVERY nonwhite source pixel, including faint antialiasing pixels.
+    // Thus wedges/labels cannot disappear merely because the bounding-box
+    // detector uses a less strict visibility threshold.
+    for(let y=0;y<source.height;y++) for(let x=0;x<source.width;x++) {
+        const rgb=compositeWhite(source.pixels,(y*source.width+x)*4);
+        if(rgb.every(channel=>channel===255)) continue;
+        const tx=x+dx,ty=y+dy;
+        assert(tx>=0 && ty>=0 && tx<target.width && ty<target.height,'PNG schneidet nichtweiße Quellpixel ab');
+        const ti=(ty*target.width+tx)*4;
+        assert(target.pixels[ti+3]===255,'PNG-Inhalt ist nicht deckend');
+        assert(rgb.every((channel,index)=>channel===target.pixels[ti+index]),'PNG verändert Molekülpixel beim Zuschneiden');
+        checkedPixels++;
+    }
+    // Require a truly white, opaque perimeter, not transparent padding.
+    for(let y=0;y<target.height;y++) for(let x=0;x<target.width;x++) {
+        if(x>=4 && y>=4 && x<target.width-4 && y<target.height-4) continue;
+        const i=(y*target.width+x)*4;
+        assert([0,1,2,3].every(channel=>target.pixels[i+channel]===255),'PNG-Außenrand ist nicht deckend weiß');
+    }
+    return {sourcePixels:[source.width,source.height],pngPixels:[target.width,target.height],
+        inkPixels:[original.width,original.height],margins,unchangedNonwhitePixels:checkedPixels};
+}
+function installProbe(frame) {
+    const win=frame.contentWindow,doc=frame.contentDocument;
+    const probe={downloads:[],copies:[],lastSvg:null};win.__genlabRenderingProbe=probe;
+    const create=win.URL.createObjectURL.bind(win.URL);
+    win.URL.createObjectURL=blob=>{
+        if(blob?.type==='image/png') probe.downloads.push(blob);
+        return create(blob);
+    };
+    doc.addEventListener('click',event=>{
+        if(event.target.closest?.('a[download]')) event.preventDefault();
+    },true);
+    Object.defineProperty(win,'ClipboardItem',{configurable:true,value:class {
+        constructor(items) { this.items=items;this.types=Object.keys(items); }
+        getType(type) { return Promise.resolve(this.items[type]); }
+    }});
+    Object.defineProperty(win.navigator,'clipboard',{configurable:true,value:{
+        write:async items=>{for(const item of items) if(item.types.includes('image/png')) probe.copies.push(await item.getType('image/png'));},
+        writeText:async()=>{}
+    }});
+    const prototype=win.SmilesDrawer.SvgDrawer.prototype;
+    const draw=prototype.draw;
+    prototype.draw=function(...args) {
+        const result=draw.apply(this,args);
+        // Retain the actual node: app normalization after draw() remains visible.
+        probe.lastSvg=typeof args[1]==='string'?doc.getElementById(args[1]):args[1];
+        return result;
+    };
+    return probe;
+}
+function textGeometry(frame,probe) {
+    assert(probe.lastSvg,'Kein SVG für die Atomtext-Prüfung erfasst');
+    const doc=frame.contentDocument,wrap=doc.createElement('div');
+    wrap.style.cssText='position:fixed;left:-50000px;top:0;visibility:hidden;pointer-events:none;';
+    const svg=probe.lastSvg.cloneNode(true);wrap.append(svg);doc.body.append(wrap);
+    try {
+        const labels=[...svg.querySelectorAll('text')].map((element,index)=>{
+            const r=element.getBoundingClientRect();
+            return {index,text:element.textContent.trim(),x:r.x,y:r.y,width:r.width,height:r.height};
+        }).filter(label=>label.text && label.width>0 && label.height>0);
+        const collisions=[];
+        for(let i=0;i<labels.length;i++) for(let j=i+1;j<labels.length;j++) {
+            const a=labels[i],b=labels[j];
+            // A small tolerance avoids counting harmless glyph-box touching.
+            const overlapX=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)-1;
+            const overlapY=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)-1;
+            if(overlapX>0 && overlapY>0 && overlapX*overlapY>0.08*Math.min(a.width*a.height,b.width*b.height)) {
+                collisions.push({first:a.text,second:b.text,overlap:[+overlapX.toFixed(2),+overlapY.toFixed(2)]});
+            }
+        }
+        const heights=labels.map(label=>label.height).sort((a,b)=>a-b);
+        return {labels:labels.length,medianLabelHeight:heights[Math.floor(heights.length/2)]||0,collisions};
+    } finally {wrap.remove();}
+}
+async function downloadPng(frame,probe) {
+    const before=probe.downloads.length;field(frame,'btnDownloadImg').click();
+    await until(()=>probe.downloads.length>before,'PNG-Download');
+    return decodePng(probe.downloads.at(-1));
+}
+async function check(name,run) {
+    const li=document.createElement('li');$('results').append(li);
+    try {
+        const details=await run();results.push({name,status:'PASS',...details});
+        li.className='pass';li.textContent='BESTANDEN · '+name;
+    } catch(error) {
+        results.push({name,status:'FAIL',error:error.message});li.className='fail';li.textContent='FEHLER · '+name+': '+error.message;
+    }
+}
+async function run() {
+    $('run').disabled=true;$('results').replaceChildren();$('pngPreview').replaceChildren();
+    $('report').textContent='';results.length=0;$('status').textContent='Darstellungsprüfung läuft …';
+    const frame=$('app');
+    try {
+        const response=await fetch('../versions/v0.1a/index.html');assert(response.ok,'App nicht erreichbar');
+        const source=await response.text();
+        await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(new Error('App-Frame lädt nicht')),20000);
+            frame.onload=()=>{clearTimeout(timer);resolve();};frame.srcdoc=source;
+        });
+        await until(()=>frame.contentWindow.SmilesDrawer?.SvgDrawer && field(frame,'modeHelp')?.textContent,'App und SmilesDrawer');
+        const probe=installProbe(frame);
+        input(frame,'ATT ACT');await drawingStable(frame);
+        await check('IT: unabhängige Atomtexte ohne gemessene Überlappung',async()=>{
+            assert(field(frame,'out1').textContent==='IT','Sequenz ist nicht Ile–Thr');
+            const snapshot=canvasSnapshot(field(frame,'chemCanvas')),bounds=inkBounds(snapshot),geometry=textGeometry(frame,probe);
+            assert(geometry.labels>=6,'Zu wenige Atomtexte für IT erfasst');
+            assert(geometry.collisions.length===0,'Atomtext-Überlappungen: '+JSON.stringify(geometry.collisions));
+            const visible=cssInk(snapshot,bounds);assert(visible.width>=150 && visible.height>=80,'IT ist zu klein dargestellt');
+            return {cssInk:visible,...geometry,visualCheckStillRequired:'Keile, Bindungskreuzungen und chemische Lesbarkeit'};
+        });
+        await check('IT: PNG und Bildkopie verlustfrei mit 16 px weißem Rand',async()=>{
+            const original=canvasSnapshot(field(frame,'chemCanvas'));
+            const downloaded=await downloadPng(frame,probe);$('pngPreview').append(downloaded.canvas);
+            const crop=verifyCrop(original,downloaded.snapshot);
+            const before=probe.copies.length;field(frame,'btnCopyImg').click();
+            await until(()=>probe.copies.length>before,'PNG-Bildkopie');
+            const copied=await decodePng(probe.copies.at(-1));
+            assert(samePixels(downloaded.snapshot,copied.snapshot),'Bildkopie und PNG-Download enthalten unterschiedliche Pixel');
+            return {...crop,copyAndDownloadIdentical:true};
+        });
+        let fitted=null;
+        await check('30 Alaninreste: geometrischer Zoom und Rückkehr zur Einpassansicht',async()=>{
+            input(frame,'GCT'.repeat(30));await drawingStable(frame);
+            assert(field(frame,'btnFit'),'Einpassschaltfläche btnFit fehlt');
+            field(frame,'btnFit').click();await drawingStable(frame);
+            fitted=cssInk(canvasSnapshot(field(frame,'chemCanvas')));
+            const smiles=field(frame,'outSmiles').textContent;
+            field(frame,'btnOptimize').click();await drawingStable(frame);
+            const enlarged=cssInk(canvasSnapshot(field(frame,'chemCanvas')));
+            const ratio={width:enlarged.width/fitted.width,height:enlarged.height/fitted.height};
+            assert(ratio.width>=1.35 && ratio.height>=1.35,'Zoom vergrößert das Molekül nicht geometrisch: '+JSON.stringify(ratio));
+            assert(Math.abs(ratio.width-ratio.height)<0.2,'Zoom verzerrt Breite und Höhe unterschiedlich: '+JSON.stringify(ratio));
+            assert(enlarged.width>=900 && enlarged.height>=30,'30-AS-Kette bleibt zu klein: '+JSON.stringify(enlarged));
+            assert(field(frame,'out1').textContent==='A'.repeat(30) && field(frame,'outSmiles').textContent===smiles,'Zoom verändert Sequenz oder chemische Struktur');
+            const zoomSnapshot=canvasSnapshot(field(frame,'chemCanvas'));
+            const png=await downloadPng(frame,probe);
+            const crop=verifyCrop(zoomSnapshot,png.snapshot);
+            field(frame,'btnFit').click();await drawingStable(frame);
+            const restored=cssInk(canvasSnapshot(field(frame,'chemCanvas')));
+            assert(Math.abs(restored.width-fitted.width)<=2 && Math.abs(restored.height-fitted.height)<=2,
+                'Einpassen stellt die ursprüngliche Geometriegröße nicht wieder her');
+            return {fittedCssInk:fitted,zoomedCssInk:enlarged,zoomRatio:ratio,restoredCssInk:restored,zoomedPng:crop};
+        });
+        // Leave the failing/accepted short example visible for the required visual check.
+        input(frame,'ATT ACT');await drawingStable(frame);
+    } catch(error) {
+        results.push({name:'Prüfstand initialisieren',status:'FAIL',error:error.message});
+        const li=document.createElement('li');li.className='fail';li.textContent='FEHLER · '+error.message;$('results').append(li);
+    } finally {
+        const passed=results.filter(result=>result.status==='PASS').length;
+        const status=passed===results.length && results.length===3?'PASS':'FAIL';
+        $('status').textContent=`${status==='PASS'?'BESTANDEN':'NICHT BESTANDEN'}: ${passed}/${results.length} gezielte Darstellungsprüfungen.`;
+        $('report').textContent=JSON.stringify({status,groups:results.length,passed,results,
+            limitation:'Automatische Textüberlappungsprüfung ersetzt keine Sichtkontrolle von Keilen und Bindungen.'},null,2);
+        $('run').disabled=false;
+    }
+}
+$('run').addEventListener('click',run);
+</script>
+</html>

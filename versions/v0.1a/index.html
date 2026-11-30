@@ -172,9 +172,11 @@
         .value { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
             max-height: 9rem; overflow: auto; text-overflow: clip; line-height: 1.5; }
         .summary { font-size: .95rem; font-weight: 600; margin: 10px 0; }
-        .chem-window { height: 390px; }
+        .chem-window { height: 390px; overflow: auto; align-items: flex-start; }
         #chemCanvas { flex-shrink: 0; }
         .toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+        .viewer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        #zoomInfo { min-width: 48px; margin: 0; text-align: right; }
         button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
         button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible {
             outline: 3px solid #dc8709; outline-offset: 3px; }
@@ -208,7 +210,7 @@
         @media print {
             body { height: auto; overflow: visible; }
             .container, #main { display: block; overflow: visible; }
-            #sidebar, .btn-group, #btnOptimize, #btnRetryDrawing { display: none; }
+            #sidebar, .btn-group, .viewer-controls, #btnRetryDrawing { display: none; }
             .card { break-inside: avoid; }
         }
 
@@ -263,7 +265,11 @@
             <section class="card" aria-labelledby="outputHeading">
                 <div class="toolbar">
                     <h2 id="outputHeading">2. Struktur &amp; Daten</h2>
-                    <button class="btn-opt" id="btnOptimize" disabled title="2D-Zeichnung vergrößern">Optimieren &amp; Zoom</button>
+                    <div class="viewer-controls" role="group" aria-label="Strukturansicht">
+                        <button class="btn-opt" id="btnOptimize" disabled title="Zeichnung um den Faktor 1,6 vergrößern">Vergrößern +</button>
+                        <button id="btnFit" disabled title="Die gesamte Struktur in das Fenster einpassen">Einpassen</button>
+                        <span id="zoomInfo" class="hint" aria-live="polite">–</span>
+                    </div>
                 </div>
                 <p class="summary" id="sequenceSummary">Noch keine Übersetzung.</p>
                 <div id="drawingStatus" class="message" role="status" aria-live="polite" hidden></div>
@@ -271,6 +277,7 @@
                 <div class="chem-window" id="chemWindow">
                     <canvas id="chemCanvas" role="img" aria-label="2D-Struktur des übersetzten Peptids"></canvas>
                 </div>
+                <p class="hint">Lange Ketten lassen sich im Strukturfenster scrollen. PNG und Bildkopie werden auf die gesamte Zeichnung mit einem kleinen weißen Rand zugeschnitten.</p>
                 <div class="data-row"><span class="label">3-Letter:</span><span id="out3" class="value">–</span></div>
                 <div class="data-row"><span class="label">1-Letter:</span><span id="out1" class="value">–</span></div>
                 <div class="data-row"><span class="label">SMILES:</span><span id="outSmiles" class="value" style="font-size:.8rem">–</span></div>
@@ -291,7 +298,7 @@
             <section class="card model-note" aria-labelledby="modelHeading">
                 <h2 id="modelHeading">Modell &amp; Quellen</h2>
                 <p>Die Übersetzung verwendet den <strong>genetischen Standardcode (NCBI-Tabelle 1)</strong>. Die chemische Struktur wird regelbasiert aus der Sequenz aufgebaut. Dies ist keine KI-Strukturvorhersage.</p>
-                <p>Gezeichnet wird ein lineares Peptid mit freiem N- und C-Terminus und formal neutralen Gruppen. Die Protonierung bei einem bestimmten pH-Wert wird nicht berechnet. Die Seitenketten von L-Isoleucin und L-Threonin enthalten jeweils ein zusätzliches definiertes Stereozentrum. Glycin ist achiral; L-Cystein besitzt am α-C die R-Konfiguration.</p>
+                <p>Gezeichnet wird ein lineares Peptid mit freiem N- und C-Terminus und formal neutralen Gruppen. C–H-Bindungen werden wie in Skelettformeln üblich implizit dargestellt; Keil- und gestrichelte Bindungen kennzeichnen die Stereochemie. Die Protonierung bei einem bestimmten pH-Wert wird nicht berechnet. Die Seitenketten von L-Isoleucin und L-Threonin enthalten jeweils ein zusätzliches definiertes Stereozentrum. Glycin ist achiral; L-Cystein besitzt am α-C die R-Konfiguration.</p>
                 <p>Für n Aminosäuren entstehen n−1 Peptidbindungen. Die entsprechende formale Stoffbilanz lautet: Summe der freien Aminosäuren minus (n−1) H₂O. Sie beschreibt die Zusammensetzung, nicht den Mechanismus der ribosomalen Proteinsynthese.</p>
                 <p>Die 2D-Ansicht und der SMILES-Export sind auf <strong>30 Aminosäuren</strong> begrenzt. Längere übersetzte Sequenzen bleiben vollständig als Text und FASTA verfügbar. Es erfolgt keine stille Kürzung. Eingaben sind auf 30.000 Basen begrenzt.</p>
                 <details>
@@ -474,9 +481,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'use strict';
     const core = globalThis.GenlabCore;
     const $ = id => document.getElementById(id);
-    const state = {revision:0, drawTicket:0, result:null, smiles:'', drawn:false, drawTimer:null};
+    const state = {revision:0, drawTicket:0, result:null, smiles:'', drawn:false, drawTimer:null, renderScale:0};
     const outputButtons = ['btnCopySequence','btnCopyFasta','btnDownloadFasta',
-        'btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize'];
+        'btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize','btnFit'];
     let libraryState = 'idle', libraryAttempt = 0;
 
     function message(id, text, level = '') {
@@ -506,6 +513,8 @@ document.addEventListener('DOMContentLoaded', () => {
         state.result = null;
         state.smiles = '';
         state.drawn = false;
+        state.renderScale = 0;
+        $('zoomInfo').textContent = '–';
         outputButtons.forEach(id => $(id).disabled = true);
         ['out1','out3','outSmiles'].forEach(id => $(id).textContent = '–');
         $('sequenceSummary').textContent = 'Noch keine gültige Übersetzung.';
@@ -580,11 +589,11 @@ document.addEventListener('DOMContentLoaded', () => {
         $('btnCopySmiles').disabled = false;
         scheduleDrawing();
     }
-    function scheduleDrawing(optimize = false) {
+    function scheduleDrawing(action = 'auto') {
         clearTimeout(state.drawTimer);
         const ticket = ++state.drawTicket;
         state.drawn = false;
-        ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = true);
+        ['btnCopyImg','btnDownloadImg','btnOptimize','btnFit'].forEach(id => $(id).disabled = true);
         if (!state.smiles) return;
         if (libraryState !== 'ready') {
             message('drawingStatus', libraryState === 'failed'
@@ -596,19 +605,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Debounce only the expensive 2D rendering; translation and invalidation are immediate.
         state.drawTimer = setTimeout(() => {
             if (revision !== state.revision || !state.smiles) return;
-            drawCurrent(optimize, revision, ticket);
+            drawCurrent(action, revision, ticket);
         }, 160);
     }
-    function drawCurrent(optimize, revision, ticket) {
+    function drawCurrent(action, revision, ticket) {
         state.drawn = false;
-        ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = true);
+        ['btnCopyImg','btnDownloadImg','btnOptimize','btnFit'].forEach(id => $(id).disabled = true);
         const canvas = $('chemCanvas'), win = $('chemWindow');
-        const width = Math.max(160, win.clientWidth - 2, state.result.sequence.length * (optimize ? 100 : 70));
-        const height = Math.max(320, win.clientHeight - 2);
-        canvas.width = width;
-        canvas.height = height;
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
+        const viewportWidth = Math.max(160, win.clientWidth - 2);
+        const viewportHeight = Math.max(240, win.clientHeight - 2);
         const isCurrent = () => revision === state.revision && ticket === state.drawTicket;
         const failed = () => {
             if (!isCurrent()) return;
@@ -617,11 +622,14 @@ document.addEventListener('DOMContentLoaded', () => {
             message('drawingStatus', 'Die 2D-Zeichnung konnte nicht erstellt werden. Sequenz, FASTA und validierter SMILES bleiben verfügbar.', 'error');
         };
         try {
-            const drawer = new SmilesDrawer.SvgDrawer({width, height,
-                bondThickness:optimize ? 1.5 : 1.1, bondLength:optimize ? 30 : 20,
-                shortBondLength:.85, fontSizeLarge:optimize ? 9.5 : 6.5,
-                fontSizeSmall:optimize ? 5 : 3.5, padding:20,
-                experimentalSSSR:true, overlapResolutionIterations:optimize ? 6 : 1});
+            // Keep one geometry for every zoom level. Explicit H vertices caused
+            // the IT backbone to fold back into itself; implicit C-H is the usual
+            // stereochemical skeletal convention, with isomeric wedges retained.
+            const drawer = new SmilesDrawer.SvgDrawer({width:viewportWidth, height:viewportHeight,
+                bondThickness:1.1, bondLength:20, shortBondLength:.85,
+                fontSizeLarge:6.5, fontSizeSmall:3.5, padding:20,
+                isomeric:true, explicitHydrogens:false, compactDrawing:false,
+                scale:1, experimentalSSSR:true, overlapResolutionIterations:6});
             SmilesDrawer.parse(state.smiles, tree => {
                 if (!isCurrent()) return;
                 try {
@@ -630,10 +638,34 @@ document.addEventListener('DOMContentLoaded', () => {
                     // newer input or enable export before the pixels actually exist.
                     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                     svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-                    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-                    svg.setAttribute('width', String(width));
-                    svg.setAttribute('height', String(height));
+                    svg.setAttribute('width', String(viewportWidth));
+                    svg.setAttribute('height', String(viewportHeight));
                     drawer.draw(tree, svg, 'light', false);
+                    // scale:1 prevents SmilesDrawer 2.0.1 from expanding the native
+                    // rectangle into a huge square (which shrinks long chains).
+                    const bounds = svg.getAttribute('viewBox').trim().split(/\s+/).map(Number);
+                    const [, , nativeWidth, nativeHeight] = bounds;
+                    if (bounds.length !== 4 || !bounds.every(Number.isFinite) || nativeWidth <= 0 || nativeHeight <= 0) {
+                        throw new Error('Invalid drawing bounds');
+                    }
+                    const fitScale = Math.min(viewportWidth / nativeWidth, viewportHeight / nativeHeight, 3);
+                    const defaultScale = Math.max(1.2, fitScale);
+                    const maxScale = Math.min(6, 12000 / nativeWidth, 6000 / nativeHeight);
+                    const requestedScale = action === 'zoom' ? (state.renderScale || defaultScale) * 1.6
+                        : action === 'fit' ? fitScale : defaultScale;
+                    const scale = Math.min(requestedScale, maxScale);
+                    const rasterWidth = Math.ceil(nativeWidth * scale);
+                    const rasterHeight = Math.ceil(nativeHeight * scale);
+                    const width = Math.max(viewportWidth, rasterWidth);
+                    const height = Math.max(viewportHeight, rasterHeight);
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.style.width = width + 'px';
+                    canvas.style.height = height + 'px';
+                    svg.removeAttribute('style');
+                    svg.setAttribute('width', String(rasterWidth));
+                    svg.setAttribute('height', String(rasterHeight));
+                    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
                     const raster = new Image();
                     const rasterTimeout = setTimeout(() => {
                         raster.onload = raster.onerror = null;
@@ -647,11 +679,15 @@ document.addEventListener('DOMContentLoaded', () => {
                             const ctx = canvas.getContext('2d');
                             ctx.fillStyle = '#ffffff';
                             ctx.fillRect(0, 0, width, height);
-                            ctx.drawImage(raster, 0, 0, width, height);
+                            ctx.drawImage(raster, Math.floor((width - rasterWidth) / 2), Math.floor((height - rasterHeight) / 2), rasterWidth, rasterHeight);
                             win.scrollLeft = 0;
+                            win.scrollTop = 0;
+                            state.renderScale = scale;
                             state.drawn = true;
                             canvas.setAttribute('aria-label', `2D-Struktur: ${state.result.sequence3}; formal neutrales Peptid mit ${state.result.sequence.length} Aminosäuren`);
-                            ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = false);
+                            ['btnCopyImg','btnDownloadImg','btnFit'].forEach(id => $(id).disabled = false);
+                            $('btnOptimize').disabled = scale >= maxScale - .001;
+                            $('zoomInfo').textContent = Math.round(scale * 100) + ' %';
                             message('drawingStatus', '');
                         } catch (_) { failed(); }
                     };
@@ -728,21 +764,39 @@ document.addEventListener('DOMContentLoaded', () => {
     function imageBlob() {
         return new Promise((resolve, reject) => {
             const source = $('chemCanvas'), canvas = document.createElement('canvas');
-            canvas.width = source.width;
-            canvas.height = source.height;
+            const width = source.width, height = source.height;
+            const pixels = source.getContext('2d').getImageData(0, 0, width, height).data;
+            let left = width, top = height, right = -1, bottom = -1;
+            for (let y = 0, i = 0; y < height; y++) {
+                for (let x = 0; x < width; x++, i += 4) {
+                    if (pixels[i + 3] > 0 && Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) < 255) {
+                        left = Math.min(left, x); right = Math.max(right, x);
+                        top = Math.min(top, y); bottom = Math.max(bottom, y);
+                    }
+                }
+            }
+            if (right < left || bottom < top) { reject(new Error('Empty drawing')); return; }
+            // Crop the entire drawing, including content outside the visible scroll
+            // area. Pixel scale is unchanged; 16 white pixels protect every edge.
+            const padding = 16;
+            const contentWidth = right - left + 1, contentHeight = bottom - top + 1;
+            canvas.width = contentWidth + padding * 2;
+            canvas.height = contentHeight + padding * 2;
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(source, 0, 0);
+            ctx.drawImage(source, left, top, contentWidth, contentHeight,
+                padding, padding, contentWidth, contentHeight);
             canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
         });
     }
     async function exportImage(copy) {
         if (!state.drawn) return;
         const revision = state.revision;
+        const ticket = state.drawTicket;
         try {
             const blob = await imageBlob();
-            if (revision !== state.revision || !state.drawn) return;
+            if (revision !== state.revision || ticket !== state.drawTicket || !state.drawn) return;
             if (copy) {
                 if (!navigator.clipboard || !globalThis.ClipboardItem || !globalThis.isSecureContext) throw new Error('Clipboard unavailable');
                 await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
@@ -792,7 +846,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('dnaInput').addEventListener('input', processInput);
     ['inputType','translationMode','readingFrame'].forEach(id => $(id).addEventListener('change', processInput));
-    $('btnOptimize').addEventListener('click', () => scheduleDrawing(true));
+    $('btnOptimize').addEventListener('click', () => scheduleDrawing('zoom'));
+    $('btnFit').addEventListener('click', () => scheduleDrawing('fit'));
     $('btnRetryDrawing').addEventListener('click', loadDrawingLibrary);
     $('btnCopySequence').addEventListener('click', () => copyText(state.result && state.result.ok ? state.result.sequence : '', 'Aminosäuresequenz'));
     $('btnCopyFasta').addEventListener('click', () => copyText(currentFasta(), 'FASTA mit Header'));
