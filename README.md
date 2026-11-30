@@ -7,20 +7,19 @@ Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Pep
 
 | Stand | Einstieg | Status |
 |---|---|---|
-| Bestehendes Original | [GENLAB auf GitHub Pages](https://ekerzendorfer.github.io/GENLAB/) / `index.html` | Unverändert erhalten |
-| **V0.1a** | [versions/v0.1a/index.html](versions/v0.1a/index.html) | **Prüffassung im Branch `review/genlab-v0.1a`; Autorenfreigabe ausständig** |
+| **V0.1a** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | **Freigegebene Revision vom 30.11.2026** |
+| Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
 
-Die GitHub-Pages-Startseite wird durch diese Prüffassung nicht ersetzt.
-Ausgangscommit: `765e2b9b04602d1168e94e225587f2dfff26f0aa`.
-Die ursprüngliche `index.html` bleibt bytegleich erhalten (Git-Blob
+Die Startdatei `index.html` und `versions/v0.1a/index.html` enthalten dieselbe
+freigegebene Einzeldatei. Das Original aus dem Ausgangscommit
+`765e2b9b04602d1168e94e225587f2dfff26f0aa` liegt unter
+`versions/original-765e2b9/index.html` (unveränderter Git-Blob
 `1f89b6e5a768312d2a1a8f2deb9789859ba9fcae`).
 
-**Zur Abnahme:** [kompakter Browsertest](docs/V0.1a_ABNAHME.md) ·
+**Dokumentation:** [Autorenabnahme und kompakter Browsertest](docs/V0.1a_ABNAHME.md) ·
 [Fachprüfung, Quellen und Testprotokoll](docs/V0.1a_PRUEFUNG.md) ·
-[Änderungsprotokoll](CHANGELOG.md).
-
-**[V0.1a direkt im Browser prüfen](https://raw.githack.com/ekerzendorfer/GENLAB/d4849a764fba51bc4c36e232edab1201e6403ba2/versions/v0.1a/index.html)**
-(fest an den geprüften Commit gebunden; bei einem Herkunftshinweis „Open the page“ wählen).
+[Änderungsprotokoll](CHANGELOG.md) ·
+[Übergabe für den Artikelchat](docs/GENLAB_V0.1a_Artikel_Uebergabe.md).
 
 ## V0.1a: begrenzte fachliche Revision
 
@@ -39,6 +38,8 @@ Die ursprüngliche `index.html` bleibt bytegleich erhalten (Git-Blob
   Klare Rückmeldung und manueller Ersatzweg bei gesperrter Zwischenablage.
 - Textübersetzung funktioniert auch bei Ausfall der Zeichenbibliothek.
   Eingabeänderungen entfernen alte Ergebnisse und Exportfreigaben sofort.
+- Nach Autorenprüfung nachgebessert: getrennte, lesbare Ile–Thr-Zeichnung,
+  geometrischer Zoom und auf den tatsächlichen Inhalt zugeschnittene PNGs.
 
 ## Nutzung
 
@@ -53,6 +54,12 @@ Dann `http://localhost:8000/versions/v0.1a/` öffnen. Für die 2D-Zeichnung wird
 SmilesDrawer 2.0.1 über das CDN unpkg geladen. Übersetzung, Sequenz, FASTA und
 SMILES benötigen keine laufende externe Berechnung. Es gibt kein Backend,
 keinen API-Key und keinen automatischen Sequenzupload.
+
+**Strukturansicht:** „Vergrößern +“ vergrößert um den Faktor 1,6 pro Klick;
+„Einpassen“ zeigt die ganze Struktur. Lange Ketten lassen sich innerhalb des
+Strukturfensters scrollen. PNG-Download und Bildkopie enthalten immer die gesamte
+Zeichnung im aktuellen Maßstab, auch außerhalb des sichtbaren Scrollbereichs.
+Der Export entfernt leere Flächen und ergänzt rundum 16 Pixel weißen Rand.
 
 ### Synthetische Eingabebeispiele
 
@@ -73,7 +80,8 @@ Beispiel einer stabilen Proteinfaltung.
 Gezeichnet werden lineare Peptide mit freiem N- und C-Terminus und formal
 neutralen Gruppen. Das ist eine Zeichenkonvention, keine Berechnung der
 vorherrschenden Protonierung bei einem bestimmten pH. Histidin verwendet eine
-neutrale Imidazol-Tautomerform. Die formale Bilanz von n−1 H₂O für n Aminosäuren
+neutrale Imidazol-Tautomerform. C–H-Bindungen werden implizit dargestellt;
+Keil- und gestrichelte Bindungen zeigen die Stereochemie. Die formale Bilanz von n−1 H₂O für n Aminosäuren
 beschreibt die Zusammensetzung, nicht den ribosomalen Synthesemechanismus.
 
 Die 2D-Ansicht und der SMILES-Export sind auf 30 Aminosäuren begrenzt. Längere
@@ -99,6 +107,9 @@ Weitere Testhinweise stehen im [Prüfprotokoll](docs/V0.1a_PRUEFUNG.md).
 Für die 12 Browser-Prüfgruppen zusätzlich `http://localhost:8000/tests/browser.html`
 öffnen und „Browserprüfung starten“ wählen. Der Prüfstand testet auch kontrolliert
 verzögerte Bildberechnungen und ausgefallene externe Bibliotheksaufrufe.
+Für die drei ergänzenden Darstellungsgruppen `http://localhost:8000/tests/rendering.html`
+öffnen: IT-Textüberlappung, pixelgetreuer PNG-Zuschnitt einschließlich Bildkopie,
+30-Ala-Zoom und Rückkehr zur Einpassansicht. Zusätzlich wurde die Struktur visuell geprüft.
 
 Kleine versionierte Schritte: vorbereiten, fachlich prüfen, Autorenabnahme,
 anschließend ausdrückliche Freigabe für `main`. Keine Änderungen an PROTEINLABOR,
