@@ -11,6 +11,9 @@ Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Pep
 | Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
 | V0.1a.1 · Codon-Eingabehilfe | [Prüffassung](versions/v0.1a.1/index.html) · [Abnahme](docs/V0.1a.1_ABNAHME.md) | Im Review-Branch vorbereitet; noch nicht auf `main` veröffentlicht |
 
+[V0.1a.1 direkt im Browser prüfen](https://raw.githack.com/ekerzendorfer/GENLAB/0be2012b8ddbe4bf2c05b0dcb8fb6cb44b12c6a4/versions/v0.1a.1/index.html)
+– einzelne Codons anklicken, an der Cursorposition einfügen oder markierten Text ersetzen.
+
 Die Startdatei `index.html` und `versions/v0.1a/index.html` enthalten dieselbe
 freigegebene Einzeldatei. Das Original aus dem Ausgangscommit
 `765e2b9b04602d1168e94e225587f2dfff26f0aa` liegt unter

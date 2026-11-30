@@ -13,6 +13,8 @@
 
 Datei: `versions/v0.1a.1/index.html`. Die aktive V0.1a bleibt bis zur Autorenfreigabe
 unverändert. Kompakte Abnahme: `docs/V0.1a.1_ABNAHME.md`.
+Prüfung: 14/14 Kerngruppen und 6/6 gezielte Browsergruppen bestanden;
+echte Klicks, Auswahlersatz, Enter-Aktivierung und schmale Palette zusätzlich geprüft.
 
 ## V0.1a – 30.11.2026 – freigegebene Revision
 
