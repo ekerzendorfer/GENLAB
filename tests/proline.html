@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENLAB – Polyprolin-Geometrie</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#243746;background:#eef3f6;margin:24px}h1{font-size:1.4rem}
+button,select{font:inherit;padding:8px 12px;margin-right:8px}button{background:#216b97;color:white;border:0;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.5}.pass{color:#175a36}.fail{color:#a22727}li{margin:5px 0}
+iframe{display:block;border:1px solid #96a9b5;background:white;max-width:none;margin:12px 0}.frame-wrap{max-width:100%;overflow:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>GENLAB – Polyprolin-Geometrie</h1>
+<p>Gezielte Regression für alle 29 Polyprolinlängen von P₂ bis P₃₀ sowie
+PPG, APAP und IPTP: insgesamt 32 Fälle. Die vollständige Längenreihe erfasst auch
+die zuvor auffälligen Zwischenlängen P₈ und P₂₄ bis P₂₈.
+Gemessen werden die tatsächlich gezeichneten Atompositionen und Bindungen aus
+SmilesDrawer sowie unabhängige Atomtexte. Alle Graphabstände sind auf die
+mediane Bindungslänge normiert: bloßes Vergrößern kann den Test nicht bestehen lassen.</p>
+<p><strong>Grenze:</strong> Dies ist eine Geometrieprüfung, kein weiterer Chemie- oder
+Stereochemietest. Sichtkontrolle von Ringkonturen, Keilen und Lesbarkeit bleibt erforderlich.</p>
+<button id="run" type="button">Polyprolin prüfen</button>
+<select id="example" aria-label="Beispiel zur Sichtprüfung"></select>
+<button id="show" type="button" disabled>Beispiel anzeigen</button>
+<p id="status" role="status">Noch nicht gestartet.</p>
+<ol id="results"></ol><pre id="report"></pre>
+<div class="frame-wrap"><iframe id="app" title="GENLAB – Polyprolin-Sichtprüfung" width="1100" height="900"></iframe></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CASES=[...Array.from({length:29},(_,index)=>'P'.repeat(index+2)),'PPG','APAP','IPTP'];
+const DNA={P:'CCC',G:'GGT',A:'GCT',I:'ATT',T:'ACT'};
+const NEAR_ATOM_RATIO=0.20;
+const results=[];
+let probe=null;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function assert(condition,message){if(!condition)throw new Error(message);}
+async function until(predicate,label,timeout=20000){
+    const start=performance.now();while(!predicate()){
+        if(performance.now()-start>timeout)throw new Error('Zeitüberschreitung: '+label);await pause(30);
+    }
+}
+function field(id){return $('app').contentDocument.getElementById(id);}
+function name(sequence){return /^P+$/.test(sequence)?'P'+sequence.length:sequence;}
+function snapshotGraph(graph){
+    assert(graph?.vertices && graph?.edges,'Gezeichneter SmilesDrawer-Graph fehlt');
+    const vertices=graph.vertices.filter(vertex=>vertex.value?.isDrawn!==false).map(vertex=>({
+        id:vertex.id,element:vertex.value?.element,x:vertex.position?.x,y:vertex.position?.y
+    }));
+    assert(vertices.every(vertex=>Number.isFinite(vertex.x)&&Number.isFinite(vertex.y)),'Nichtendliche Atomkoordinaten');
+    const ids=new Set(vertices.map(vertex=>vertex.id));
+    const edges=graph.edges.filter(edge=>ids.has(edge.sourceId)&&ids.has(edge.targetId)).map((edge,index)=>({
+        id:edge.id??index,source:edge.sourceId,target:edge.targetId
+    }));
+    return {vertices,edges};
+}
+function installProbe(){
+    const win=$('app').contentWindow,doc=$('app').contentDocument;
+    const capture={count:0,graph:null,svg:null};win.__genlabProlineProbe=capture;
+    const prototype=win.SmilesDrawer.SvgDrawer.prototype,draw=prototype.draw;
+    prototype.draw=function(...args){
+        const returned=draw.apply(this,args);
+        capture.graph=snapshotGraph(this.preprocessor.graph);
+        // Keep the node itself: later app changes to width/viewBox are retained.
+        capture.svg=typeof args[1]==='string'?doc.getElementById(args[1]):args[1];
+        capture.count++;
+        return returned;
+    };
+    return capture;
+}
+async function show(sequence){
+    const frame=$('app'),before=probe.count;
+    for(const [id,value] of Object.entries({inputType:'DNA',translationMode:'fragment',readingFrame:'1'})){
+        field(id).value=value;field(id).dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+    }
+    field('dnaInput').value=[...sequence].map(letter=>DNA[letter]).join(' ');
+    field('dnaInput').dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+    await until(()=>probe.count>before&&!field('btnDownloadImg').disabled,'fertige Zeichnung '+name(sequence));
+}
+const cross=(a,b)=>a.x*b.y-a.y*b.x;
+const subtract=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
+const dot=(a,b)=>a.x*b.x+a.y*b.y;
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function intersect(a,b,c,d,length){
+    const r=subtract(b,a),s=subtract(d,c),q=subtract(c,a),denominator=cross(r,s);
+    const tolerance=length*length*1e-8;
+    if(Math.abs(denominator)>tolerance){
+        const t=cross(q,s)/denominator,u=cross(q,r)/denominator;
+        // Proper interior intersection, excluding endpoint rounding noise.
+        return t>1e-6&&t<1-1e-6&&u>1e-6&&u<1-1e-6?{kind:'crossing'}:null;
+    }
+    if(Math.abs(cross(q,r))>tolerance||dot(r,r)<=tolerance)return null;
+    const t0=dot(q,r)/dot(r,r),t1=t0+dot(s,r)/dot(r,r);
+    const overlap=(Math.min(1,Math.max(t0,t1))-Math.max(0,Math.min(t0,t1)))*Math.sqrt(dot(r,r));
+    return overlap>length*0.10?{kind:'collinear',overlapInBonds:overlap/length}:null;
+}
+function geometry(graph){
+    const {vertices,edges}=graph,byId=new Map(vertices.map(vertex=>[vertex.id,vertex]));
+    const lengths=edges.map(edge=>distance(byId.get(edge.source),byId.get(edge.target))).sort((a,b)=>a-b);
+    const median=lengths[Math.floor(lengths.length/2)];assert(median>1e-8,'Keine gültige mediane Bindungslänge');
+    const near=[],crossings=[],collinear=[];let minRatio=Infinity;
+    for(let i=0;i<vertices.length;i++)for(let j=i+1;j<vertices.length;j++){
+        const ratio=distance(vertices[i],vertices[j])/median;minRatio=Math.min(minRatio,ratio);
+        if(ratio<NEAR_ATOM_RATIO)near.push({atoms:[vertices[i].id,vertices[j].id],distanceInBonds:+ratio.toFixed(5)});
+    }
+    for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){
+        const a=edges[i],b=edges[j];
+        if(a.source===b.source||a.source===b.target||a.target===b.source||a.target===b.target)continue;
+        const collision=intersect(byId.get(a.source),byId.get(a.target),byId.get(b.source),byId.get(b.target),median);
+        if(!collision)continue;
+        const item={edges:[a.id,b.id],atoms:[[a.source,a.target],[b.source,b.target]]};
+        if(collision.kind==='crossing')crossings.push(item);
+        else collinear.push({...item,overlapInBonds:+collision.overlapInBonds.toFixed(5)});
+    }
+    return {visibleAtoms:vertices.length,visibleBonds:edges.length,medianBondLength:+median.toFixed(5),
+        minimumAtomDistanceInBonds:+minRatio.toFixed(5),nearAtomPairs:near.length,bondCrossings:crossings.length,
+        collinearBondOverlaps:collinear.length,examples:{near:near.slice(0,4),crossings:crossings.slice(0,4),collinear:collinear.slice(0,4)}};
+}
+function atomTexts(svg){
+    assert(svg,'Gezeichnetes SVG fehlt');
+    const doc=$('app').contentDocument,wrap=doc.createElement('div');
+    wrap.style.cssText='position:fixed;left:-50000px;top:0;visibility:hidden;pointer-events:none;';
+    const copy=svg.cloneNode(true);wrap.append(copy);doc.body.append(wrap);
+    try{
+        // One <text> is one atom label. Its own H/subscript <tspan>s are not
+        // compared with each other, since their grouping is intentional.
+        const labels=[...copy.querySelectorAll('text')].map(element=>({
+            text:element.textContent.trim(),rect:element.getBoundingClientRect()
+        })).filter(label=>label.text&&label.rect.width>0&&label.rect.height>0);
+        const overlaps=[];
+        for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+            const a=labels[i].rect,b=labels[j].rect;
+            const x=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+            const y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+            if(x>Math.min(a.width,b.width)*.06&&y>Math.min(a.height,b.height)*.06&&x*y>Math.min(a.width*a.height,b.width*b.height)*.08){
+                overlaps.push({labels:[labels[i].text,labels[j].text],overlapFraction:+(x*y/Math.min(a.width*a.height,b.width*b.height)).toFixed(3)});
+            }
+        }
+        return {atomLabels:labels.length,overlappingAtomTexts:overlaps.length,textExamples:overlaps.slice(0,4)};
+    }finally{wrap.remove();}
+}
+function verifyIntersectionMath(){
+    const p=(x,y)=>({x,y});
+    assert(intersect(p(0,0),p(1,1),p(0,1),p(1,0),1)?.kind==='crossing','Schnittpunktkontrolle: Kreuzung übersehen');
+    assert(!intersect(p(0,0),p(1,0),p(0,1),p(1,1),1),'Schnittpunktkontrolle: parallele Linien falsch positiv');
+    assert(!intersect(p(0,0),p(1,0),p(1,0),p(1,1),1),'Schnittpunktkontrolle: gemeinsamer Endpunkt falsch positiv');
+    assert(intersect(p(0,0),p(2,0),p(1,0),p(3,0),1)?.kind==='collinear','Schnittpunktkontrolle: kollineare Überlagerung übersehen');
+}
+async function run(){
+    $('run').disabled=true;$('show').disabled=true;$('results').replaceChildren();$('report').textContent='';results.length=0;
+    $('status').textContent='Geometrieprüfung läuft …';let firstFailure=null;
+    try{
+        verifyIntersectionMath();
+        const response=await fetch('../versions/v0.1a.1/index.html');assert(response.ok,'V0.1a.1 nicht erreichbar');
+        const source=await response.text(),frame=$('app');
+        await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(new Error('App-Frame lädt nicht')),20000);
+            frame.onload=()=>{clearTimeout(timer);resolve();};frame.srcdoc=source;
+        });
+        await until(()=>frame.contentWindow.SmilesDrawer?.SvgDrawer&&field('modeHelp')?.textContent,'App und SmilesDrawer');
+        probe=installProbe();
+        for(const sequence of CASES){
+            const li=document.createElement('li');$('results').append(li);let metrics={};
+            try{
+                await show(sequence);metrics={...geometry(probe.graph),...atomTexts(probe.svg)};
+                const problems=[];
+                if(metrics.nearAtomPairs)problems.push(metrics.nearAtomPairs+' fast deckungsgleiche Atompaare');
+                if(metrics.bondCrossings)problems.push(metrics.bondCrossings+' echte Bindungskreuzungen');
+                if(metrics.collinearBondOverlaps)problems.push(metrics.collinearBondOverlaps+' kollineare Bindungsüberlagerungen');
+                if(metrics.overlappingAtomTexts)problems.push(metrics.overlappingAtomTexts+' Atomtext-Überlappungen');
+                assert(!problems.length,problems.join('; '));
+                results.push({case:name(sequence),status:'PASS',...metrics});li.className='pass';li.textContent='BESTANDEN · '+name(sequence);
+            }catch(error){
+                firstFailure??=sequence;results.push({case:name(sequence),status:'FAIL',error:error.message,...metrics});
+                li.className='fail';li.textContent='FEHLER · '+name(sequence)+': '+error.message;
+            }
+        }
+        $('example').value=firstFailure||'PPPPP';await show($('example').value);$('show').disabled=false;
+    }catch(error){results.push({case:'Prüfstand',status:'FAIL',error:error.message});}
+    finally{
+        const passed=results.filter(result=>result.status==='PASS').length,status=passed===CASES.length&&results.length===CASES.length?'PASS':'FAIL';
+        $('status').textContent=`${status==='PASS'?'BESTANDEN':'NICHT BESTANDEN'}: ${passed}/${results.length} Geometriefälle.`;
+        $('report').textContent=JSON.stringify({status,passed,cases:results.length,
+            criteria:{atomDistanceMinimumInBonds:NEAR_ATOM_RATIO,properNonadjacentBondCrossings:0,collinearBondOverlaps:0,independentTextOverlaps:0},
+            results,limitation:'Sichtprüfung von Ringkonturen, Keilen und Lesbarkeit bleibt erforderlich; chemische Gleichheit wird separat geprüft.'},null,2);
+        $('run').disabled=false;
+    }
+}
+for(const sequence of CASES){const option=document.createElement('option');option.value=sequence;option.textContent=name(sequence);$('example').append(option);}
+$('run').addEventListener('click',run);
+$('show').addEventListener('click',async()=>{
+    $('show').disabled=true;try{await show($('example').value);}catch(error){$('status').textContent=error.message;}finally{$('show').disabled=false;}
+});
+</script>
+</html>

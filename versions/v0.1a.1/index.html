@@ -496,6 +496,190 @@
 })();
 
 </script>
+<script id="genlab-layout">
+(() => {
+'use strict';
+/* GENLAB: a narrowly scoped workaround for SmilesDrawer 2.0.1's unimplemented
+ * ring-component overlap correction (DrawerBase.processGraph: "Rotate circle").
+ * Call after native placement and before native annotateStereochemistry.
+ * No chemical graph, SMILES, bond order or stereochemical input is changed.
+ */
+function fixOverlaps(preprocessor) {
+    const graph = preprocessor.graph;
+    const vertices = graph.vertices;
+    const rings = preprocessor.rings;
+    const bondLength = preprocessor.opts.bondLength;
+    // This revision addresses the saturated five-membered proline ring only.
+    // Accepted layouts without a proline ring retain their exact coordinates.
+    const hasProlineRing = rings.some(ring => ring.members.length === 5 &&
+        ring.members.filter(id => vertices[id].value.element === 'N').length === 1 &&
+        ring.members.filter(id => vertices[id].value.element === 'C').length === 4 &&
+        ring.members.every(id => vertices[id].value.rings.length === 1));
+    if (!hasProlineRing) return {changed: false, reason: 'no-proline-ring', flips: 0, iterations: 0};
+
+    const visible = vertices.filter(vertex => vertex.value.isDrawn);
+    const atomPairs = [];
+    for (let i = 0; i < visible.length; i++) {
+        for (let j = i + 1; j < visible.length; j++) {
+            if (!visible[i].neighbours.includes(visible[j].id)) {
+                atomPairs.push([visible[i].position, visible[j].position]);
+            }
+        }
+    }
+    const visibleEdges = graph.edges.filter(edge => vertices[edge.sourceId].value.isDrawn &&
+        vertices[edge.targetId].value.isDrawn);
+    const bondPairs = [];
+    for (let i = 0; i < visibleEdges.length; i++) {
+        const a = visibleEdges[i];
+        for (let j = i + 1; j < visibleEdges.length; j++) {
+            const b = visibleEdges[j];
+            if (a.sourceId === b.sourceId || a.sourceId === b.targetId ||
+                a.targetId === b.sourceId || a.targetId === b.targetId) continue;
+            bondPairs.push([vertices[a.sourceId].position, vertices[a.targetId].position,
+                vertices[b.sourceId].position, vertices[b.targetId].position]);
+        }
+    }
+    const orientation = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const evaluate = () => {
+        let overlap = 0, closePenalty = 0, nearAtoms = 0, minDistance = Infinity, crossings = 0;
+        for (const [a, b] of atomPairs) {
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            minDistance = Math.min(minDistance, distance);
+            const ratio = distance / bondLength;
+            if (ratio < 1) overlap += 1 - ratio;
+            if (ratio < 0.7) {
+                nearAtoms++;
+                closePenalty += (0.7 - ratio) ** 2;
+            }
+        }
+        for (const [a, b, c, d] of bondPairs) {
+            if (orientation(a, b, c) * orientation(a, b, d) < -1e-8 &&
+                orientation(c, d, a) * orientation(c, d, b) < -1e-8) crossings++;
+        }
+        // Crossed bonds and distances below 0.7 bond lengths receive stronger
+        // penalties than harmless proximity. This also avoids the P10 local minimum.
+        return {overlap, crossings, nearAtoms, minDistance,
+            score: overlap + 100 * crossings + 500 * closePenalty};
+    };
+    const before = evaluate();
+    if (!before.crossings && !before.nearAtoms) {
+        return {changed: false, reason: 'no-collision', before, after: before, flips: 0, iterations: 0};
+    }
+
+    const candidates = [];
+    for (const edge of graph.edges) {
+        if (!preprocessor.isEdgeRotatable(edge)) continue;
+        const ids = new Set();
+        graph.traverseTree(edge.targetId, edge.sourceId, vertex => ids.add(vertex.id));
+        // Only true bridge bonds may divide the graph: never split a ring.
+        if (ids.has(edge.sourceId)) continue;
+        if (rings.some(ring => ring.members.some(id => ids.has(id)) &&
+                !ring.members.every(id => ids.has(id)))) continue;
+        const points = [...ids].map(id => vertices[id].position);
+        for (const ring of rings) {
+            if (ring.members.every(id => ids.has(id))) points.push(ring.center);
+        }
+        candidates.push({source: edge.sourceId, target: edge.targetId,
+            a: vertices[edge.sourceId].position, b: vertices[edge.targetId].position, points});
+    }
+    const reflect = ({a, b, points}) => {
+        // Rigid reflection at the connecting bond's axis. Both endpoints stay
+        // fixed; each whole ring and every bond retain their shape and length.
+        const originX = a.x, originY = a.y;
+        const dx = b.x - originX, dy = b.y - originY, square = dx * dx + dy * dy;
+        for (const point of points) {
+            const x = point.x - originX, y = point.y - originY;
+            const projection = (x * dx + y * dy) / square;
+            point.x = originX + 2 * projection * dx - x;
+            point.y = originY + 2 * projection * dy - y;
+        }
+    };
+    const ringPivot = candidate => vertices[candidate.source].value.rings.length
+        ? candidate.source : vertices[candidate.target].value.rings.length ? candidate.target : null;
+    const rotate = (candidate, angle) => {
+        const pivotId = ringPivot(candidate);
+        if (pivotId === null) return false;
+        const pivot = vertices[pivotId].position;
+        const originX = pivot.x, originY = pivot.y;
+        const cosine = Math.cos(angle), sine = Math.sin(angle);
+        for (const point of candidate.points) {
+            const x = point.x - originX, y = point.y - originY;
+            point.x = originX + cosine * x - sine * y;
+            point.y = originY + sine * x + cosine * y;
+        }
+        return true;
+    };
+    const validAngle = candidate => {
+        const pivotId = ringPivot(candidate);
+        if (pivotId === null) return false;
+        const pivot = vertices[pivotId];
+        const neighbours = pivot.neighbours.map(id => vertices[id]).filter(vertex => vertex.value.isDrawn);
+        for (let i = 0; i < neighbours.length; i++) {
+            for (let j = i + 1; j < neighbours.length; j++) {
+                const a = neighbours[i].position, b = neighbours[j].position, center = pivot.position;
+                const dx = a.x - center.x, dy = a.y - center.y;
+                const ex = b.x - center.x, ey = b.y - center.y;
+                const cosine = (dx * ex + dy * ey) / Math.hypot(dx, dy) / Math.hypot(ex, ey);
+                if (cosine > Math.cos(70 * Math.PI / 180) + 1e-8) return false;
+            }
+        }
+        return true;
+    };
+    let after = before, flips = 0, iterations = 0, rotations = 0;
+    for (let pass = 0; pass < 10; pass++) {
+        let improved = false;
+        for (const candidate of candidates) {
+            reflect(candidate);
+            const trial = evaluate();
+            if (trial.score < after.score - 1e-6) {
+                after = trial;
+                flips++;
+                improved = true;
+            } else {
+                reflect(candidate);
+            }
+        }
+        if (!improved && (after.crossings || after.nearAtoms)) {
+            // A single reflection can be trapped in a local minimum. Modest
+            // rigid rotations about the ring-side endpoint supply alternatives.
+            // The carbonyl group rotates as a whole; its bond angles stay intact.
+            // Reject any newly cramped (<70 degree) angle at the ring attachment.
+            for (const candidate of candidates) {
+                for (const angle of [Math.PI / 6, -Math.PI / 6, Math.PI / 3, -Math.PI / 3]) {
+                    if (!rotate(candidate, angle)) continue;
+                    const trial = validAngle(candidate) ? evaluate() : null;
+                    if (trial && trial.score < after.score - 1e-6) {
+                        after = trial;
+                        rotations++;
+                        improved = true;
+                    } else {
+                        rotate(candidate, -angle);
+                    }
+                }
+            }
+        }
+        iterations++;
+        if (!improved || (!after.crossings && !after.nearAtoms)) break;
+    }
+    return {changed: flips + rotations > 0, before, after, flips, iterations, rotations};
+}
+const installations = new WeakMap();
+function install(preprocessor) {
+    if (installations.has(preprocessor)) return installations.get(preprocessor);
+    const status = {report: null};
+    const annotate = preprocessor.annotateStereochemistry;
+    preprocessor.annotateStereochemistry = function (...args) {
+        status.report = fixOverlaps(this);
+        // Native stereo annotation sees the final positions exactly once.
+        return annotate.apply(this, args);
+    };
+    installations.set(preprocessor, status);
+    return status;
+}
+globalThis.GenlabLayout = Object.freeze({fixOverlaps, install});
+
+})();
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
@@ -660,6 +844,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 fontSizeLarge:6.5, fontSizeSmall:3.5, padding:20,
                 isomeric:true, explicitHydrogens:false, compactDrawing:false,
                 scale:1, experimentalSSSR:true, overlapResolutionIterations:6});
+            const layout = GenlabLayout.install(drawer.preprocessor);
             SmilesDrawer.parse(state.smiles, tree => {
                 if (!isCurrent()) return;
                 try {
@@ -718,7 +903,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             ['btnCopyImg','btnDownloadImg','btnFit'].forEach(id => $(id).disabled = false);
                             $('btnOptimize').disabled = scale >= maxScale - .001;
                             $('zoomInfo').textContent = Math.round(scale * 100) + ' %';
-                            message('drawingStatus', '');
+                            const remaining = layout.report && layout.report.after;
+                            message('drawingStatus', remaining && (remaining.crossings || remaining.nearAtoms)
+                                ? 'Die automatische 2D-Anordnung enthält noch sehr enge Stellen. Ein kürzerer Sequenzausschnitt kann die Strukturformel lesbarer machen. Sequenz und SMILES sind davon nicht betroffen.'
+                                : '', 'warning');
                         } catch (_) { failed(); }
                     };
                     raster.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
