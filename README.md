@@ -19,6 +19,9 @@ Die ursprüngliche `index.html` bleibt bytegleich erhalten (Git-Blob
 [Fachprüfung, Quellen und Testprotokoll](docs/V0.1a_PRUEFUNG.md) ·
 [Änderungsprotokoll](CHANGELOG.md).
 
+**[V0.1a direkt im Browser prüfen](https://raw.githack.com/ekerzendorfer/GENLAB/d4849a764fba51bc4c36e232edab1201e6403ba2/versions/v0.1a/index.html)**
+(fest an den geprüften Commit gebunden; bei einem Herkunftshinweis „Open the page“ wählen).
+
 ## V0.1a: begrenzte fachliche Revision
 
 - Explizite Tabelle aller 64 Codons des genetischen Standardcodes, NCBI-Tabelle 1.
@@ -93,6 +96,9 @@ python tests/chemistry_test.py
 Die chemische Prüfung benötigt Python mit RDKit. Ihre Referenzstrukturen stammen
 unabhängig aus `MolFromSequence`; Codontests verwenden die NCBI-Referenzzeile.
 Weitere Testhinweise stehen im [Prüfprotokoll](docs/V0.1a_PRUEFUNG.md).
+Für die 12 Browser-Prüfgruppen zusätzlich `http://localhost:8000/tests/browser.html`
+öffnen und „Browserprüfung starten“ wählen. Der Prüfstand testet auch kontrolliert
+verzögerte Bildberechnungen und ausgefallene externe Bibliotheksaufrufe.
 
 Kleine versionierte Schritte: vorbereiten, fachlich prüfen, Autorenabnahme,
 anschließend ausdrückliche Freigabe für `main`. Keine Änderungen an PROTEINLABOR,

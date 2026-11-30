@@ -29,12 +29,17 @@ Neue Einzeldatei `versions/v0.1a/index.html`; Original `index.html` unverändert
 - Nichtblockierendes Laden der Zeichenbibliothek, Fehlerhinweis und erneuter
   Ladeversuch; Clipboard-Ersatzweg, FASTA-/PNG-Download.
 - Bestehende Oberfläche responsiv angepasst; keine Framework-Migration.
+- Tatsächlich unterstützte Schriftoptionen für Elementsymbole verwenden.
+  Bildexport erst nach fertiger Rasterung freigeben; verspätete alte Bild-Callbacks
+  dürfen keine neuere oder ungültige Eingabe überschreiben.
 
 ### Prüfung und Freigabegrenze
 
 14 Logiktestgruppen einschließlich aller 64 Codons; 435 RDKit-Strukturvergleiche
 (20 freie Aminosäuren, 400 Dipeptide, 15 längere Peptide).
-Browserbefunde und Quellen: `docs/V0.1a_PRUEFUNG.md`.
+12 Browser-Prüfgruppen einschließlich schmaler Ansichten, Bibliotheksfehlern,
+Clipboard-Ersatzweg und verzögerter Rasterung bestanden. Browserbefunde und
+Quellen: `docs/V0.1a_PRUEFUNG.md`.
 
 Noch keine Veröffentlichung auf `main`. PROTEINLABOR, zentrale Werkstatt und
 Forschungswege folgen nach diesem Abnahmeschritt. COX-LAB wurde nicht geändert.
