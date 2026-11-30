@@ -1,44 +1,125 @@
-# GENLAB - Vom genetischen Code zum Peptid 🧬
+# GENLAB – vom genetischen Code zum Peptid
 
-Ein interaktives, webbasiertes Labor für den Biologie- und Chemieunterricht (SEK 1 & 2), das den Prozess der Translation vom DNA-Code zur chemischen Strukturformel eines Peptids visualisiert.
+Browserbasiertes Einzeldatei-Labor für den Biologie- und Chemieunterricht (SEK I/II).
+Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Peptide.
 
-**[Hier klicken, um GENLAB zu öffnen](https://DEIN-USERNAME.github.io/DEIN-REPO-NAME/)**
-*(Ersetze den Link oben, sobald du GitHub Pages aktiviert hast)*
+## Versionsstand
 
-## 🎯 Über das Projekt
-Dieses Tool wurde entwickelt, um SchülerInnen den abstrakten Weg vom genetischen Code (DNA) zum fertigen Biomolekül transparent zu machen. Es verbindet Informatik, Biologie und Chemie in einer einfachen Oberfläche.
+| Stand | Einstieg | Status |
+|---|---|---|
+| **V0.1a** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | **Freigegebene Revision vom 30.11.2026** |
+| Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
 
-### Features
-* **Live-Übersetzung:** Eingabe von DNA-Tripletts (A, C, G, T) und sofortige Umwandlung in die Aminosäuresequenz.
-* **Chemische Visualisierung:** Automatische Generierung der korrekten 2D-Strukturformel (SMILES-Algorithmus) unter Berücksichtigung der Peptidbindungen.
-* **Smart-Zoom & Optimierung:** "Zauberstab"-Funktion, um komplexe Molekülketten zu entwirren und lesbar darzustellen.
-* **Export-Funktionen:**
-    * Kopieren der **FASTA**-Sequenz (für Bioinformatik-Tools).
-    * Kopieren des **SMILES**-Codes (für Chemie-Software).
-    * Kopieren des **Strukturbildes** (mit weißem Hintergrund für Arbeitsblätter/Präsentationen).
-* **Brücke zu 3D:** Direkter Link zu **ColabFold (AlphaFold2)**, um die gefaltete 3D-Struktur zu berechnen.
+Die Startdatei `index.html` und `versions/v0.1a/index.html` enthalten dieselbe
+freigegebene Einzeldatei. Das Original aus dem Ausgangscommit
+`765e2b9b04602d1168e94e225587f2dfff26f0aa` liegt unter
+`versions/original-765e2b9/index.html` (unveränderter Git-Blob
+`1f89b6e5a768312d2a1a8f2deb9789859ba9fcae`).
 
-## 🚀 Nutzung
-Es ist keine Installation notwendig. Das Tool läuft vollständig im Browser (Client-Side).
+**Dokumentation:** [Autorenabnahme und kompakter Browsertest](docs/V0.1a_ABNAHME.md) ·
+[Fachprüfung, Quellen und Testprotokoll](docs/V0.1a_PRUEFUNG.md) ·
+[Änderungsprotokoll](CHANGELOG.md) ·
+[Übergabe für den Artikelchat](docs/GENLAB_V0.1a_Artikel_Uebergabe.md).
 
-1.  Klone dieses Repository oder lade die `index.html` herunter.
-2.  Öffne die Datei in einem modernen Browser (Chrome, Firefox, Edge, Safari).
-3.  **Tipp:** Für die Nutzung im Unterricht empfiehlt sich das Hosting via **GitHub Pages** (Settings -> Pages -> Branch: main).
+## V0.1a: begrenzte fachliche Revision
 
-## 🧪 Theoretischer Hintergrund
-Das Tool simuliert die **Translation**:
-1.  Der DNA-Strang (coding strand) wird in Tripletts gelesen.
-2.  Jedes Triplett codiert für eine spezifische Aminosäure (oder ein Stopp-Signal).
-3.  Die Aminosäuren werden durch **Peptidbindungen** (Kondensationsreaktion unter Wasserabspaltung) verknüpft.
-4.  Die Seitenketten (R) bestimmen die chemischen Eigenschaften und die Faltung.
+- Explizite Tabelle aller 64 Codons des genetischen Standardcodes, NCBI-Tabelle 1.
+  Die bisherige Codonzuordnung war bereits korrekt und wurde vollständig gegengeprüft.
+- Explizite standardisierte Drei-Buchstaben-Codes, insbesondere Asn/Asp und Gln/Glu.
+- Korrekte zusätzliche Stereozentren von L-Ile und L-Thr; Prüfung der gesamten
+  Aminosäurebibliothek und repräsentativer Peptide mit RDKit.
+- Getrennte Eingabe von codierender DNA (5′→3′) und mRNA (5′→3′), Leserahmen 1–3.
+  Nur Leerraum und Groß-/Kleinschreibung werden normalisiert. Ungültige Zeichen
+  werden mit Position gemeldet, nicht entfernt.
+- Fragmentmodus ohne Startpflicht sowie Prüfung einer vollständigen CDS mit
+  ausdrücklich vereinfachter ATG/AUG-Startregel. Stop, Folgeabschnitt und
+  unvollständige Endcodons bleiben sichtbar. Ungültige CDS erzeugen keine Exporte.
+- Sequenz und echtes FASTA getrennt kopieren; FASTA- und PNG-Download.
+  Klare Rückmeldung und manueller Ersatzweg bei gesperrter Zwischenablage.
+- Textübersetzung funktioniert auch bei Ausfall der Zeichenbibliothek.
+  Eingabeänderungen entfernen alte Ergebnisse und Exportfreigaben sofort.
+- Nach Autorenprüfung nachgebessert: getrennte, lesbare Ile–Thr-Zeichnung,
+  geometrischer Zoom und auf den tatsächlichen Inhalt zugeschnittene PNGs.
 
-## 🛠 Technologien
-* **HTML5 / CSS3 / Vanilla JavaScript**: Keine Frameworks, leichtgewichtig.
-* **[SmilesDrawer](https://github.com/reymond-group/smilesDrawer)**: Open-Source Bibliothek zur Darstellung chemischer Strukturen.
+## Nutzung
 
-## 👨‍🏫 Credits
-* **Konzept & Erstellung:** Mag. Erich Kerzendorfer
-* **Technische Umsetzung:** Entwickelt mit Unterstützung von Google Gemini Pro (AI).
+Die Datei `versions/v0.1a/index.html` herunterladen und in einem aktuellen Browser
+öffnen. Alternativ im Repository lokal starten:
 
----
-*Lizenz: MIT License (Open Source - Frei für Bildungszwecke)*
+```bash
+python -m http.server 8000
+```
+
+Dann `http://localhost:8000/versions/v0.1a/` öffnen. Für die 2D-Zeichnung wird
+SmilesDrawer 2.0.1 über das CDN unpkg geladen. Übersetzung, Sequenz, FASTA und
+SMILES benötigen keine laufende externe Berechnung. Es gibt kein Backend,
+keinen API-Key und keinen automatischen Sequenzupload.
+
+**Strukturansicht:** „Vergrößern +“ vergrößert um den Faktor 1,6 pro Klick;
+„Einpassen“ zeigt die ganze Struktur. Lange Ketten lassen sich innerhalb des
+Strukturfensters scrollen. PNG-Download und Bildkopie enthalten immer die gesamte
+Zeichnung im aktuellen Maßstab, auch außerhalb des sichtbaren Scrollbereichs.
+Der Export entfernt leere Flächen und ergänzt rundum 16 Pixel weißen Rand.
+
+### Synthetische Eingabebeispiele
+
+| DNA, Fragmentmodus, Leserahmen 1 | Ergebnis |
+|---|---|
+| `ATG GCT TAA` | Met–Ala, Stop TAA, eine Peptidbindung |
+| `AAT GAT CAA GAA` | Asn–Asp–Gln–Glu |
+| `ATT ACT` | L-Ile–L-Thr |
+| `CCT CCG GGT` | Pro–Pro–Gly |
+
+## Modellgrenzen
+
+Die Übersetzung und SMILES-Konstruktion sind regelbasiert. Sie sagen keine
+Proteinfaltung voraus. Der ColabFold-Link öffnet bewusst einen externen Dienst;
+die App sendet ihm keine Sequenz. Kurze Übungspeptide sind kein verlässliches
+Beispiel einer stabilen Proteinfaltung.
+
+Gezeichnet werden lineare Peptide mit freiem N- und C-Terminus und formal
+neutralen Gruppen. Das ist eine Zeichenkonvention, keine Berechnung der
+vorherrschenden Protonierung bei einem bestimmten pH. Histidin verwendet eine
+neutrale Imidazol-Tautomerform. C–H-Bindungen werden implizit dargestellt;
+Keil- und gestrichelte Bindungen zeigen die Stereochemie. Die formale Bilanz von n−1 H₂O für n Aminosäuren
+beschreibt die Zusammensetzung, nicht den ribosomalen Synthesemechanismus.
+
+Die 2D-Ansicht und der SMILES-Export sind auf 30 Aminosäuren begrenzt. Längere
+Sequenzen bleiben bis zur Eingabegrenze von 30.000 Basen vollständig in Text und
+FASTA verfügbar. Es erfolgt keine stille Kürzung. Alternative Initiationscodons,
+Spleißen, RNA-Editing, besondere Rekodierungen und andere genetische Codes sind
+nicht Teil des vereinfachten CDS-Modells.
+
+## Entwicklung und Tests
+
+HTML/CSS/JavaScript bleiben in einer einzelnen Datei. Der reine Logikkern ist
+innerhalb dieser Datei als `genlab-core` markiert und wird von den Tests direkt
+geladen; es gibt keine separate, möglicherweise abweichende Testimplementierung.
+
+```bash
+node --test tests/core.test.mjs
+python tests/chemistry_test.py
+```
+
+Die chemische Prüfung benötigt Python mit RDKit. Ihre Referenzstrukturen stammen
+unabhängig aus `MolFromSequence`; Codontests verwenden die NCBI-Referenzzeile.
+Weitere Testhinweise stehen im [Prüfprotokoll](docs/V0.1a_PRUEFUNG.md).
+Für die 12 Browser-Prüfgruppen zusätzlich `http://localhost:8000/tests/browser.html`
+öffnen und „Browserprüfung starten“ wählen. Der Prüfstand testet auch kontrolliert
+verzögerte Bildberechnungen und ausgefallene externe Bibliotheksaufrufe.
+Für die drei ergänzenden Darstellungsgruppen `http://localhost:8000/tests/rendering.html`
+öffnen: IT-Textüberlappung, pixelgetreuer PNG-Zuschnitt einschließlich Bildkopie,
+30-Ala-Zoom und Rückkehr zur Einpassansicht. Zusätzlich wurde die Struktur visuell geprüft.
+
+Kleine versionierte Schritte: vorbereiten, fachlich prüfen, Autorenabnahme,
+anschließend ausdrückliche Freigabe für `main`. Keine Änderungen an PROTEINLABOR,
+Hub oder COX-LAB sind Bestandteil dieses Schritts.
+
+## Credits
+
+- Konzept und ursprüngliche Erstellung: **Mag. Erich Kerzendorfer**, unterstützt
+  von **Google Gemini Pro**.
+- Fachliche und technische Revision V0.1a: in Zusammenarbeit mit **ChatGPT**.
+- 2D-Zeichnung: [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) 2.0.1.
+
+Die ursprüngliche README bezeichnet das Projekt als MIT-lizenziert.
