@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function resetCanvas(label = 'Bitte eine gültige Sequenz eingeben.') {
         const canvas = $('chemCanvas');
-        canvas.width = Math.max(280, $('chemWindow').clientWidth - 2);
+        canvas.width = Math.max(160, $('chemWindow').clientWidth - 2);
         canvas.height = Math.max(250, $('chemWindow').clientHeight - 2);
         canvas.style.width = canvas.width + 'px';
         canvas.style.height = canvas.height + 'px';
@@ -599,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.drawn = false;
         ['btnCopyImg','btnDownloadImg','btnOptimize'].forEach(id => $(id).disabled = true);
         const canvas = $('chemCanvas'), win = $('chemWindow');
-        const width = Math.max(280, win.clientWidth - 2, state.result.sequence.length * (optimize ? 100 : 70));
+        const width = Math.max(160, win.clientWidth - 2, state.result.sequence.length * (optimize ? 100 : 70));
         const height = Math.max(320, win.clientHeight - 2);
         canvas.width = width;
         canvas.height = height;
