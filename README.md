@@ -9,6 +9,7 @@ Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Pep
 |---|---|---|
 | **V0.1a** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | **Freigegebene Revision vom 30.11.2026** |
 | Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
+| V0.1a.1 · Codon-Eingabehilfe | [Prüffassung](versions/v0.1a.1/index.html) · [Abnahme](docs/V0.1a.1_ABNAHME.md) | Im Review-Branch vorbereitet; noch nicht auf `main` veröffentlicht |
 
 Die Startdatei `index.html` und `versions/v0.1a/index.html` enthalten dieselbe
 freigegebene Einzeldatei. Das Original aus dem Ausgangscommit

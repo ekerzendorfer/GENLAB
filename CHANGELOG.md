@@ -1,5 +1,19 @@
 # Änderungsprotokoll
 
+## V0.1a.1 – 30.11.2026 – Prüffassung: Codon-Eingabehilfe
+
+- Alle Codons der Aminosäureliste einzeln anklickbar; drei Stopcodons separat.
+- Einfügen an der Cursorposition oder Ersetzen der ausdrücklichen Textauswahl.
+  Vorhandene Zeichen außerhalb der Auswahl bleiben erhalten.
+- Passende DNA-/mRNA-Beschriftung und Einfügung; bestehende Eingabe wird bei
+  einem Moduswechsel nicht automatisch umgeschrieben.
+- Aufklappbare Codonliste auch auf schmalen Fenstern.
+- Unveränderter Übersetzungs-/Chemiekern, Zeichner und Export; gleiche Validierung
+  bei Codonklick und manuellem Tippen.
+
+Datei: `versions/v0.1a.1/index.html`. Die aktive V0.1a bleibt bis zur Autorenfreigabe
+unverändert. Kompakte Abnahme: `docs/V0.1a.1_ABNAHME.md`.
+
 ## V0.1a – 30.11.2026 – freigegebene Revision
 
 Ausgangscommit `765e2b9b04602d1168e94e225587f2dfff26f0aa`.

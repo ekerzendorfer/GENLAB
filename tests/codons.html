@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENLAB V0.1a.1 – anklickbare Codons</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#243746;background:#eef3f6;margin:24px}
+h1{font-size:1.4rem}button{font:inherit;padding:9px 16px;background:#216b97;color:#fff;border:0;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.5}.pass{color:#175a36}.fail{color:#a22727}li{margin:5px 0}
+iframe{display:block;border:1px solid #96a9b5;background:white;max-width:none;margin:12px 0}
+.frame-wrap{max-width:100%;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>GENLAB V0.1a.1 – anklickbare Codons</h1>
+<p>Gezielte Prüfung der Codon-Schaltflächen: bewusste Auswahl, Einfügeposition,
+markierten Text ersetzen, DNA/mRNA, Stopcodons und sichere Invalidierung.
+Die unveränderte App läuft in einem isolierten Vorschau-Frame.</p>
+<button id="run" type="button">Codonprüfung starten</button>
+<p id="status" role="status">Noch nicht gestartet.</p>
+<ol id="results"></ol>
+<pre id="report"></pre>
+<div class="frame-wrap"><iframe id="app" title="GENLAB – geprüfte Codonpalette" width="1100" height="900"></iframe></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const results=[];
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function assert(condition,text){if(!condition)throw new Error(text);}
+async function until(predicate,label,timeout=15000){
+    const start=performance.now();
+    while(!predicate()){
+        if(performance.now()-start>timeout)throw new Error('Zeitüberschreitung: '+label);
+        await pause(30);
+    }
+}
+function field(frame,id){return frame.contentDocument.getElementById(id);}
+function setOption(frame,id,value){
+    field(frame,id).value=value;
+    field(frame,id).dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+}
+function setInput(frame,text,options={}){
+    for(const [id,value] of Object.entries({inputType:'DNA',translationMode:'fragment',readingFrame:'1',...options}))setOption(frame,id,value);
+    const input=field(frame,'dnaInput');input.value=text;
+    input.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+    input.focus();input.setSelectionRange(text.length,text.length);
+}
+function allButtons(frame){return [...frame.contentDocument.querySelectorAll('.codon-button[data-codon]')];}
+function button(frame,dna){
+    const matches=allButtons(frame).filter(element=>element.dataset.codon===dna);
+    assert(matches.length===1,`Codon ${dna}: ${matches.length} statt genau einer Schaltfläche`);
+    return matches[0];
+}
+function compact(value){return value.replace(/\s/g,'');}
+function clickCodon(frame,dna){
+    const input=field(frame,'dnaInput');
+    const old=input.value,start=input.selectionStart,end=input.selectionEnd;
+    const prefix=old.slice(0,start),suffix=old.slice(end);
+    const displayed=field(frame,'inputType').value==='RNA'?dna.replace(/T/g,'U'):dna;
+    const mode=field(frame,'translationMode').value,readingFrame=field(frame,'readingFrame').value;
+    // Focusing the button models the textarea losing focus before a real click.
+    // The textarea selection must still be respected when the handler executes.
+    const chosen=button(frame,dna);chosen.focus();chosen.click();
+    const current=input.value;
+    assert(current.startsWith(prefix) && current.endsWith(suffix),'Einfügen schreibt vorhandenes Präfix oder Suffix um');
+    const inserted=current.slice(prefix.length,current.length-suffix.length);
+    assert(new RegExp('^\\s*'+displayed+'\\s*$').test(inserted),`Erwartetes Codon ${displayed} nicht unverändert eingefügt: ${JSON.stringify(inserted)}`);
+    const codonEnd=prefix.length+inserted.indexOf(displayed)+3;
+    assert(input.selectionStart===input.selectionEnd,'Nach Einfügen bleibt eine Auswahl bestehen');
+    assert(input.selectionStart>=codonEnd && input.selectionStart<=prefix.length+inserted.length,'Cursor steht nicht unmittelbar nach dem eingefügten Codon/Trennleerraum');
+    assert(field(frame,'translationMode').value===mode && field(frame,'readingFrame').value===readingFrame,'Codonklick verändert Modus oder Leserahmen');
+    return current;
+}
+function noExports(frame){
+    for(const id of ['btnCopySequence','btnCopyFasta','btnDownloadFasta','btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize','btnFit']){
+        const element=field(frame,id);if(element)assert(element.disabled,'Alter Export/Zeichnungszustand bleibt freigegeben: '+id);
+    }
+    for(const id of ['out1','out3','outSmiles'])assert(field(frame,id).textContent==='–','Altes Ergebnis bleibt sichtbar: '+id);
+}
+async function check(name,run){
+    const li=document.createElement('li');$('results').append(li);
+    try{const details=await run();results.push({name,status:'PASS',...details});li.className='pass';li.textContent='BESTANDEN · '+name;}
+    catch(error){results.push({name,status:'FAIL',error:error.message});li.className='fail';li.textContent='FEHLER · '+name+': '+error.message;}
+}
+async function run(){
+    $('run').disabled=true;$('results').replaceChildren();$('report').textContent='';results.length=0;
+    $('status').textContent='Codonprüfung läuft …';const frame=$('app');frame.style.width='1100px';
+    try{
+        const response=await fetch('../versions/v0.1a.1/index.html');assert(response.ok,'V0.1a.1 nicht erreichbar');
+        const source=await response.text();
+        await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(new Error('App-Frame lädt nicht')),20000);
+            frame.onload=()=>{clearTimeout(timer);resolve();};frame.srcdoc=source;
+        });
+        await until(()=>field(frame,'modeHelp')?.textContent && allButtons(frame).length>0,'App und Codonpalette');
+
+        await check('64 eindeutige Codons, synonyme Auswahl und Aufbau Met–Ala–Stop',async()=>{
+            const expected=[];for(const a of 'TCAG')for(const b of 'TCAG')for(const c of 'TCAG')expected.push(a+b+c);
+            const actual=allButtons(frame).map(element=>element.dataset.codon);
+            assert(actual.length===64 && new Set(actual).size===64,'Palette enthält nicht genau 64 eindeutige Codons');
+            assert(expected.every(codon=>actual.includes(codon)),'Mindestens ein Standardcodon fehlt');
+            const stops=actual.filter(codon=>['TAA','TAG','TGA'].includes(codon));
+            assert(stops.length===3 && actual.length-stops.length===61,'61 Aminosäure- und 3 Stopcodons erwartet');
+            for(const dna of expected){
+                assert(button(frame,dna).textContent.trim()===dna,'DNA-Buttonbeschriftung falsch: '+dna);
+                assert(button(frame,dna).getAttribute('aria-label')?.includes(dna),'Zugängliche DNA-Beschriftung fehlt: '+dna);
+            }
+            setInput(frame,'');clickCodon(frame,'GCT');clickCodon(frame,'GCC');
+            assert(compact(field(frame,'dnaInput').value)==='GCTGCC','Gewählte synonyme Codons wurden vereinheitlicht');
+            assert(field(frame,'out1').textContent==='AA','Synonyme Ala-Codons nicht korrekt übersetzt');
+            setInput(frame,'');for(const codon of ['ATG','GCT','TAA'])clickCodon(frame,codon);
+            assert(compact(field(frame,'dnaInput').value)==='ATGGCTTAA','Aufbau per Codonklick falsch');
+            assert(field(frame,'out1').textContent==='MA' && field(frame,'out3').textContent==='Met–Ala','Stop wurde als Aminosäure ausgegeben oder MA ist falsch');
+            assert(field(frame,'statusMsg').textContent.includes('TAA'),'Stopcodon nicht separat kenntlich');
+            return {aminoAcidCodons:61,stopCodons:3,synonymousDNA:'GCT GCC',builtDNA:field(frame,'dnaInput').value};
+        });
+
+        await check('Einfügen in der Mitte und Ersetzen markierten Texts erhalten den übrigen Text',async()=>{
+            setInput(frame,'ATG  TAA');const input=field(frame,'dnaInput');input.setSelectionRange(4,4);
+            clickCodon(frame,'GCT');
+            assert(compact(input.value)==='ATGGCTTAA' && field(frame,'out1').textContent==='MA','Einfügen in der Mitte falsch');
+            assert(input.selectionStart<input.value.length,'Cursor springt ans Ende statt hinter das eingefügte Codon');
+            setInput(frame,'atg\tGCT\nTAA');input.setSelectionRange(4,7);clickCodon(frame,'GCC');
+            assert(input.value.startsWith('atg\t') && input.value.endsWith('\nTAA'),'Kleinschreibung oder vorhandener Leerraum wurde umgeschrieben');
+            assert(compact(input.value)==='atgGCCTAA' && field(frame,'out1').textContent==='MA','Auswahl wurde nicht durch gewähltes Codon ersetzt');
+            return {result:input.value,cursor:input.selectionStart};
+        });
+
+        await check('RNA-Beschriftungen und RNA-Einfügung ohne Konvertierung vorhandener Eingaben',async()=>{
+            const dna='ATG GCT TAA';setInput(frame,dna);setOption(frame,'inputType','RNA');
+            assert(field(frame,'dnaInput').value===dna,'Moduswechsel konvertiert vorhandene DNA heimlich');noExports(frame);
+            for(const element of allButtons(frame)){
+                const reference=element.dataset.codon,rna=reference.replace(/T/g,'U'),label=element.getAttribute('aria-label')||'';
+                assert(element.textContent.trim()===rna && label.includes(rna),'RNA-Text/aria-label falsch: '+reference);
+                if(reference.includes('T'))assert(!label.includes(reference),'RNA-aria-label enthält altes DNA-Codon: '+reference);
+                assert(/^[ACGT]{3}$/.test(reference),'data-codon wurde in RNA umgeschrieben');
+            }
+            setInput(frame,'',{inputType:'RNA'});for(const codon of ['ATG','GCT','TAA'])clickCodon(frame,codon);
+            const rna=field(frame,'dnaInput').value;
+            assert(compact(rna)==='AUGGCUUAA' && field(frame,'out1').textContent==='MA','RNA-Buttons fügen keine tatsächlichen U-Codons ein');
+            setOption(frame,'inputType','DNA');assert(field(frame,'dnaInput').value===rna,'Rückwechsel konvertiert vorhandene RNA heimlich');noExports(frame);
+            for(const element of allButtons(frame))assert(element.textContent.trim()===element.dataset.codon,'DNA-Beschriftung nicht wiederhergestellt');
+            return {rnaInput:rna,existingInputPreserved:true};
+        });
+
+        await check('Ungültige Zeichen, Übersetzungsmodus und Leserahmen bleiben erhalten',async()=>{
+            const original='AATG NAA';setInput(frame,original,{readingFrame:'2',translationMode:'cds'});
+            clickCodon(frame,'GCT');
+            assert(field(frame,'dnaInput').value.startsWith(original),'Vorhandenes ungültiges N oder übriger Text wurde entfernt');
+            assert(field(frame,'statusMsg').textContent.includes('N') && field(frame,'statusMsg').textContent.includes('Position 5'),'Validierung nach Codonklick fehlt oder Fehlerposition falsch');
+            assert(field(frame,'readingFrame').value==='2' && field(frame,'translationMode').value==='cds','Modus/Leserahmen wurden zurückgesetzt');noExports(frame);
+            return {input:field(frame,'dnaInput').value,mode:'cds',frame:2};
+        });
+
+        await check('Ersetzen des terminalen Stops invalidiert eine zuvor gültige CDS und alle alten Exporte',async()=>{
+            setInput(frame,'ATG GCT TAA',{translationMode:'cds'});
+            await until(()=>!field(frame,'btnDownloadImg').disabled,'gültige CDS mit fertigem Strukturbild');
+            assert(!field(frame,'btnCopyFasta').disabled,'Gültige CDS nicht exportierbar');
+            field(frame,'dnaInput').setSelectionRange(8,11);clickCodon(frame,'GCC');
+            assert(compact(field(frame,'dnaInput').value)==='ATGGCTGCC','Stop nicht durch ausgewähltes Codon ersetzt');
+            assert(field(frame,'translationMode').value==='cds' && field(frame,'statusMsg').textContent.includes('Stopcodon fehlt'),'CDS-Regeln nach Codonklick nicht angewendet');noExports(frame);
+            await pause(300);noExports(frame);
+            return {replacementDNA:field(frame,'dnaInput').value,oldExportsInvalidated:true};
+        });
+
+        await check('Codonpalette ist in der schmalen Ansicht erreichbar und bedienbar',async()=>{
+            frame.style.width='390px';await pause(100);
+            const picker=field(frame,'codonPicker');if(picker?.tagName==='DETAILS')picker.open=true;
+            setInput(frame,'');const chosen=button(frame,'GCC'),rect=chosen.getBoundingClientRect();
+            assert(rect.width>0 && rect.height>0,'Codonbuttons sind in der schmalen Ansicht verborgen');
+            assert(frame.contentDocument.documentElement.scrollWidth<=391,'Codonpalette verursacht Seitenüberlauf');
+            chosen.scrollIntoView({block:'center'});clickCodon(frame,'GCC');
+            assert(compact(field(frame,'dnaInput').value)==='GCC' && field(frame,'out1').textContent==='A','Mobiler Codonklick funktioniert nicht');
+            return {viewportWidth:390,collapsiblePalette:picker?.tagName==='DETAILS',selectedCodon:'GCC'};
+        });
+    }catch(error){
+        results.push({name:'Prüfstand initialisieren',status:'FAIL',error:error.message});
+        const li=document.createElement('li');li.className='fail';li.textContent='FEHLER · '+error.message;$('results').append(li);
+    }finally{
+        const passed=results.filter(result=>result.status==='PASS').length,status=passed===6&&results.length===6?'PASS':'FAIL';
+        $('status').textContent=`${status==='PASS'?'BESTANDEN':'NICHT BESTANDEN'}: ${passed}/${results.length} gezielte Codonprüfungen.`;
+        $('report').textContent=JSON.stringify({status,groups:results.length,passed,results},null,2);$('run').disabled=false;
+    }
+}
+$('run').addEventListener('click',run);
+</script>
+</html>
