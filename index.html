@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GENLAB V0.1a – DNA zu Peptid</title>
+    <title>GENLAB V0.1a.1 – vom genetischen Code zum Peptid</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -76,6 +76,20 @@
         }
         .aa-card:hover { border-color: var(--accent); transform: translateX(3px); }
         .aa-header { font-weight: bold; display: flex; justify-content: space-between; color: var(--accent); }
+
+        /* V0.1a.1: codon input uses the verified reference table. */
+        #codonPicker { margin: 0; }
+        #codonPicker > summary { font-size: 1.05rem; }
+        .codon-help { font-size: .8rem; line-height: 1.45; margin: 8px 0 12px; }
+        .codon-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+        .aa-card:hover { transform: none; }
+        button.codon-button { min-height: 32px; padding: 5px 9px; margin: 0;
+            border: 1px solid #b5cfe0; border-radius: 4px; background: #edf6fc;
+            color: #205c82; font: 600 .85rem 'Courier New', monospace; }
+        button.codon-button:hover { background: #d8edf9; }
+        .stop-card .aa-header { color: #85500d; }
+        .stop-card button.codon-button { background: #fff4e0; border-color: #d9bb8e; color: #774609; }
+        .stop-card button.codon-button:hover { background: #ffe8bd; }
 
         /* MAIN */
         #main { 
@@ -196,6 +210,9 @@
         @media (max-width: 899px) {
             body { height: auto; min-height: 100vh; overflow: auto; }
             .container { display: block; padding: 10px; overflow: visible; }
+            #sidebar { display: block; width: 100%; margin-bottom: 15px; padding: 12px; }
+            .codon-scroll { max-height: 300px; overflow-y: auto; padding: 2px 4px 2px 2px; }
+            button.codon-button { min-height: 42px; }
             #main { overflow: visible; }
             .card { padding: 12px; }
             header { padding: 12px; }
@@ -220,13 +237,16 @@
     <header>
         <h1>GENLAB – vom genetischen Code zum Peptid</h1>
         <h4>Erstellt von Mag. Erich Kerzendorfer mit Hilfe von Gemini PRO</h4>
-        <span class="version">V0.1a · 30. November 2026</span>
+        <span class="version">V0.1a.1 · freigegeben</span>
     </header>
     <div class="container">
-        <aside id="sidebar" aria-label="Aminosäuren und DNA-Codons">
-            <h2>Aminosäuren</h2>
-            <p class="hint">Standardcodes · DNA 5′ → 3′</p>
-            <div id="aa-list"></div>
+        <aside id="sidebar" aria-label="Aminosäuren und Codon-Eingabehilfe">
+            <details id="codonPicker" open>
+                <summary>Aminosäuren &amp; Codons</summary>
+                <p class="hint" id="codonAlphabet">Standardcode · DNA 5′ → 3′</p>
+                <p class="codon-help">Codon anklicken: an der Cursorposition einfügen oder markierten Text ersetzen. Zum Austausch eines Codons das ganze Triplett markieren.</p>
+                <div class="codon-scroll"><div id="aa-list"></div></div>
+            </details>
         </aside>
         <main id="main">
             <section class="card" aria-labelledby="inputHeading">
@@ -476,6 +496,190 @@
 })();
 
 </script>
+<script id="genlab-layout">
+(() => {
+'use strict';
+/* GENLAB: a narrowly scoped workaround for SmilesDrawer 2.0.1's unimplemented
+ * ring-component overlap correction (DrawerBase.processGraph: "Rotate circle").
+ * Call after native placement and before native annotateStereochemistry.
+ * No chemical graph, SMILES, bond order or stereochemical input is changed.
+ */
+function fixOverlaps(preprocessor) {
+    const graph = preprocessor.graph;
+    const vertices = graph.vertices;
+    const rings = preprocessor.rings;
+    const bondLength = preprocessor.opts.bondLength;
+    // This revision addresses the saturated five-membered proline ring only.
+    // Accepted layouts without a proline ring retain their exact coordinates.
+    const hasProlineRing = rings.some(ring => ring.members.length === 5 &&
+        ring.members.filter(id => vertices[id].value.element === 'N').length === 1 &&
+        ring.members.filter(id => vertices[id].value.element === 'C').length === 4 &&
+        ring.members.every(id => vertices[id].value.rings.length === 1));
+    if (!hasProlineRing) return {changed: false, reason: 'no-proline-ring', flips: 0, iterations: 0};
+
+    const visible = vertices.filter(vertex => vertex.value.isDrawn);
+    const atomPairs = [];
+    for (let i = 0; i < visible.length; i++) {
+        for (let j = i + 1; j < visible.length; j++) {
+            if (!visible[i].neighbours.includes(visible[j].id)) {
+                atomPairs.push([visible[i].position, visible[j].position]);
+            }
+        }
+    }
+    const visibleEdges = graph.edges.filter(edge => vertices[edge.sourceId].value.isDrawn &&
+        vertices[edge.targetId].value.isDrawn);
+    const bondPairs = [];
+    for (let i = 0; i < visibleEdges.length; i++) {
+        const a = visibleEdges[i];
+        for (let j = i + 1; j < visibleEdges.length; j++) {
+            const b = visibleEdges[j];
+            if (a.sourceId === b.sourceId || a.sourceId === b.targetId ||
+                a.targetId === b.sourceId || a.targetId === b.targetId) continue;
+            bondPairs.push([vertices[a.sourceId].position, vertices[a.targetId].position,
+                vertices[b.sourceId].position, vertices[b.targetId].position]);
+        }
+    }
+    const orientation = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const evaluate = () => {
+        let overlap = 0, closePenalty = 0, nearAtoms = 0, minDistance = Infinity, crossings = 0;
+        for (const [a, b] of atomPairs) {
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            minDistance = Math.min(minDistance, distance);
+            const ratio = distance / bondLength;
+            if (ratio < 1) overlap += 1 - ratio;
+            if (ratio < 0.7) {
+                nearAtoms++;
+                closePenalty += (0.7 - ratio) ** 2;
+            }
+        }
+        for (const [a, b, c, d] of bondPairs) {
+            if (orientation(a, b, c) * orientation(a, b, d) < -1e-8 &&
+                orientation(c, d, a) * orientation(c, d, b) < -1e-8) crossings++;
+        }
+        // Crossed bonds and distances below 0.7 bond lengths receive stronger
+        // penalties than harmless proximity. This also avoids the P10 local minimum.
+        return {overlap, crossings, nearAtoms, minDistance,
+            score: overlap + 100 * crossings + 500 * closePenalty};
+    };
+    const before = evaluate();
+    if (!before.crossings && !before.nearAtoms) {
+        return {changed: false, reason: 'no-collision', before, after: before, flips: 0, iterations: 0};
+    }
+
+    const candidates = [];
+    for (const edge of graph.edges) {
+        if (!preprocessor.isEdgeRotatable(edge)) continue;
+        const ids = new Set();
+        graph.traverseTree(edge.targetId, edge.sourceId, vertex => ids.add(vertex.id));
+        // Only true bridge bonds may divide the graph: never split a ring.
+        if (ids.has(edge.sourceId)) continue;
+        if (rings.some(ring => ring.members.some(id => ids.has(id)) &&
+                !ring.members.every(id => ids.has(id)))) continue;
+        const points = [...ids].map(id => vertices[id].position);
+        for (const ring of rings) {
+            if (ring.members.every(id => ids.has(id))) points.push(ring.center);
+        }
+        candidates.push({source: edge.sourceId, target: edge.targetId,
+            a: vertices[edge.sourceId].position, b: vertices[edge.targetId].position, points});
+    }
+    const reflect = ({a, b, points}) => {
+        // Rigid reflection at the connecting bond's axis. Both endpoints stay
+        // fixed; each whole ring and every bond retain their shape and length.
+        const originX = a.x, originY = a.y;
+        const dx = b.x - originX, dy = b.y - originY, square = dx * dx + dy * dy;
+        for (const point of points) {
+            const x = point.x - originX, y = point.y - originY;
+            const projection = (x * dx + y * dy) / square;
+            point.x = originX + 2 * projection * dx - x;
+            point.y = originY + 2 * projection * dy - y;
+        }
+    };
+    const ringPivot = candidate => vertices[candidate.source].value.rings.length
+        ? candidate.source : vertices[candidate.target].value.rings.length ? candidate.target : null;
+    const rotate = (candidate, angle) => {
+        const pivotId = ringPivot(candidate);
+        if (pivotId === null) return false;
+        const pivot = vertices[pivotId].position;
+        const originX = pivot.x, originY = pivot.y;
+        const cosine = Math.cos(angle), sine = Math.sin(angle);
+        for (const point of candidate.points) {
+            const x = point.x - originX, y = point.y - originY;
+            point.x = originX + cosine * x - sine * y;
+            point.y = originY + sine * x + cosine * y;
+        }
+        return true;
+    };
+    const validAngle = candidate => {
+        const pivotId = ringPivot(candidate);
+        if (pivotId === null) return false;
+        const pivot = vertices[pivotId];
+        const neighbours = pivot.neighbours.map(id => vertices[id]).filter(vertex => vertex.value.isDrawn);
+        for (let i = 0; i < neighbours.length; i++) {
+            for (let j = i + 1; j < neighbours.length; j++) {
+                const a = neighbours[i].position, b = neighbours[j].position, center = pivot.position;
+                const dx = a.x - center.x, dy = a.y - center.y;
+                const ex = b.x - center.x, ey = b.y - center.y;
+                const cosine = (dx * ex + dy * ey) / Math.hypot(dx, dy) / Math.hypot(ex, ey);
+                if (cosine > Math.cos(70 * Math.PI / 180) + 1e-8) return false;
+            }
+        }
+        return true;
+    };
+    let after = before, flips = 0, iterations = 0, rotations = 0;
+    for (let pass = 0; pass < 10; pass++) {
+        let improved = false;
+        for (const candidate of candidates) {
+            reflect(candidate);
+            const trial = evaluate();
+            if (trial.score < after.score - 1e-6) {
+                after = trial;
+                flips++;
+                improved = true;
+            } else {
+                reflect(candidate);
+            }
+        }
+        if (!improved && (after.crossings || after.nearAtoms)) {
+            // A single reflection can be trapped in a local minimum. Modest
+            // rigid rotations about the ring-side endpoint supply alternatives.
+            // The carbonyl group rotates as a whole; its bond angles stay intact.
+            // Reject any newly cramped (<70 degree) angle at the ring attachment.
+            for (const candidate of candidates) {
+                for (const angle of [Math.PI / 6, -Math.PI / 6, Math.PI / 3, -Math.PI / 3]) {
+                    if (!rotate(candidate, angle)) continue;
+                    const trial = validAngle(candidate) ? evaluate() : null;
+                    if (trial && trial.score < after.score - 1e-6) {
+                        after = trial;
+                        rotations++;
+                        improved = true;
+                    } else {
+                        rotate(candidate, -angle);
+                    }
+                }
+            }
+        }
+        iterations++;
+        if (!improved || (!after.crossings && !after.nearAtoms)) break;
+    }
+    return {changed: flips + rotations > 0, before, after, flips, iterations, rotations};
+}
+const installations = new WeakMap();
+function install(preprocessor) {
+    if (installations.has(preprocessor)) return installations.get(preprocessor);
+    const status = {report: null};
+    const annotate = preprocessor.annotateStereochemistry;
+    preprocessor.annotateStereochemistry = function (...args) {
+        status.report = fixOverlaps(this);
+        // Native stereo annotation sees the final positions exactly once.
+        return annotate.apply(this, args);
+    };
+    installations.set(preprocessor, status);
+    return status;
+}
+globalThis.GenlabLayout = Object.freeze({fixOverlaps, install});
+
+})();
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     'use strict';
@@ -484,7 +688,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = {revision:0, drawTicket:0, result:null, smiles:'', drawn:false, drawTimer:null, renderScale:0};
     const outputButtons = ['btnCopySequence','btnCopyFasta','btnDownloadFasta',
         'btnCopySmiles','btnCopyImg','btnDownloadImg','btnOptimize','btnFit'];
-    let libraryState = 'idle', libraryAttempt = 0;
+    let libraryState = 'idle', libraryAttempt = 0, pickerUsesRna = null;
 
     function message(id, text, level = '') {
         const element = $(id);
@@ -535,6 +739,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function updateInputLabels() {
         const rna = $('inputType').value === 'RNA';
+        if (pickerUsesRna !== rna) {
+            $('codonAlphabet').textContent = `Standardcode · ${rna ? 'mRNA' : 'DNA'} 5′ → 3′`;
+            for (const button of $('aa-list').querySelectorAll('.codon-button')) {
+                const codon = rna ? button.dataset.codon.replace(/T/g, 'U') : button.dataset.codon;
+                button.textContent = codon;
+                button.setAttribute('aria-label', `${codon} einfügen: ${button.dataset.residueLabel}`);
+                button.title = `${codon} einfügen: ${button.dataset.residueLabel}`;
+            }
+            pickerUsesRna = rna;
+        }
         $('inputLabel').textContent = rna ? 'mRNA, 5′ → 3′ (A, C, G, U)' : 'Codierender DNA-Strang, 5′ → 3′ (A, C, G, T)';
         $('dnaInput').placeholder = rna ? 'Zum Beispiel: AUG GCU UAA' : 'Zum Beispiel: ATG GCT TAA';
         $('inputHelp').textContent = 'Leerzeichen und Zeilenumbrüche sind erlaubt. Fehlerhafte Zeichen bleiben sichtbar und werden mit Position gemeldet. Synthetisches Beispiel: ' + (rna ? 'AUG GCU UAA.' : 'ATG GCT TAA.');
@@ -630,6 +844,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 fontSizeLarge:6.5, fontSizeSmall:3.5, padding:20,
                 isomeric:true, explicitHydrogens:false, compactDrawing:false,
                 scale:1, experimentalSSSR:true, overlapResolutionIterations:6});
+            const layout = GenlabLayout.install(drawer.preprocessor);
             SmilesDrawer.parse(state.smiles, tree => {
                 if (!isCurrent()) return;
                 try {
@@ -688,7 +903,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             ['btnCopyImg','btnDownloadImg','btnFit'].forEach(id => $(id).disabled = false);
                             $('btnOptimize').disabled = scale >= maxScale - .001;
                             $('zoomInfo').textContent = Math.round(scale * 100) + ' %';
-                            message('drawingStatus', '');
+                            const remaining = layout.report && layout.report.after;
+                            message('drawingStatus', remaining && (remaining.crossings || remaining.nearAtoms)
+                                ? 'Die automatische 2D-Anordnung enthält noch sehr enge Stellen. Ein kürzerer Sequenzausschnitt kann die Strukturformel lesbarer machen. Sequenz und SMILES sind davon nicht betroffen.'
+                                : '', 'warning');
                         } catch (_) { failed(); }
                     };
                     raster.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
@@ -812,18 +1030,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Display data come from the same explicit, independently verified reference table.
-    for (const aa of Object.keys(core.AA).sort()) {
-        const data = core.AA[aa], card = document.createElement('div');
-        card.className = 'aa-card';
+    function insertCodon(dnaCodon) {
+        if (!Object.prototype.hasOwnProperty.call(core.CODON_TABLE, dnaCodon)) return;
+        const input = $('dnaInput');
+        const start = input.selectionStart, end = input.selectionEnd;
+        const codon = $('inputType').value === 'RNA' ? dnaCodon.replace(/T/g, 'U') : dnaCodon;
+        const before = start > 0 && !/\s/.test(input.value[start - 1]) ? ' ' : '';
+        const after = end < input.value.length && !/\s/.test(input.value[end]) ? ' ' : '';
+        // Preserve all existing characters, including invalid bases, outside the
+        // explicit selection. Do not move a cursor placed inside a triplet.
+        input.setRangeText(before + codon + after, start, end, 'end');
+        input.focus({preventScroll:true});
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    function appendCodonCard(titleText, aminoAcid, stop = false) {
+        const card = document.createElement('div');
+        card.className = 'aa-card' + (stop ? ' stop-card' : '');
         const title = document.createElement('div');
         title.className = 'aa-header';
-        title.textContent = `${data.name} · ${data.three} (${aa})`;
+        title.textContent = titleText;
         const codons = document.createElement('div');
-        codons.textContent = Object.keys(core.CODON_TABLE).filter(c => core.CODON_TABLE[c] === aa).join(', ');
+        codons.className = 'codon-buttons';
+        for (const codon of Object.keys(core.CODON_TABLE).filter(c => core.CODON_TABLE[c] === aminoAcid)) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'codon-button';
+            button.dataset.codon = codon;
+            button.dataset.residueLabel = titleText;
+            button.addEventListener('click', () => insertCodon(codon));
+            codons.append(button);
+        }
         card.append(title, codons);
         $('aa-list').append(card);
     }
+    // Clickable codons come from the same independently verified table.
+    for (const aa of Object.keys(core.AA).sort()) {
+        const data = core.AA[aa];
+        appendCodonCard(`${data.name} · ${data.three} (${aa})`, aa);
+    }
+    appendCodonCard('Stopcodons · keine Aminosäure', '*', true);
+    $('codonPicker').open = window.matchMedia('(min-width: 900px)').matches;
     const thead = document.createElement('thead'), tr = document.createElement('tr');
     for (const label of ['Erste 2 Basen','3. Base T','3. Base C','3. Base A','3. Base G']) {
         const th = document.createElement('th');

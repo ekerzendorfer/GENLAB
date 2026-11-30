@@ -1,5 +1,7 @@
 # GENLAB – vom genetischen Code zum Peptid
 
+**V0.1a.1 · vom Autor abgenommen · 30. November 2026**
+
 Browserbasiertes Einzeldatei-Labor für den Biologie- und Chemieunterricht (SEK I/II).
 Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Peptide.
 
@@ -7,32 +9,56 @@ Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Pep
 
 | Stand | Einstieg | Status |
 |---|---|---|
-| **V0.1a** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | **Freigegebene Revision vom 30.11.2026** |
+| **V0.1a.1** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a.1/) | **Vom Autor abgenommen und freigegeben** |
+| V0.1a | [Vorherige Version](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | Unverändert erhalten |
 | Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
-| V0.1a.1 · Codon-Eingabe und Prolin-Darstellung | [Prüffassung](versions/v0.1a.1/index.html) · [Abnahme](docs/V0.1a.1_ABNAHME.md) | Im Review-Branch vorbereitet; noch nicht auf `main` veröffentlicht |
 
-[V0.1a.1 direkt im Browser prüfen](https://raw.githack.com/ekerzendorfer/GENLAB/7c464cf9940186b9201a502941f5ebc413a704c9/versions/v0.1a.1/index.html)
-– einzelne Codons anklicken, an der Cursorposition einfügen oder markierten Text ersetzen.
-Die nach Autorenrückmeldung ergänzte Layoutkorrektur verhindert die geprüften
-Überlagerungen aufeinanderfolgender Prolinreste. [Prüfprotokoll](docs/V0.1a.1_PROLIN_PRUEFUNG.md).
+## In drei Schritten beginnen
+
+1. **Codierende DNA**, **Fragment** und **Leserahmen 1** wählen.
+2. Links bei Methionin **ATG**, bei Alanin **GCT** und bei Stopcodons **TAA** anklicken.
+3. Eingabe `ATG GCT TAA`, Ausgabe **Met–Ala**, eine Peptidbindung und den separat
+   ausgewiesenen Stop vergleichen. Mit **PNG herunterladen** die Zeichnung sichern.
+
+## V0.1a.1: Codon-Eingabe und Prolin-Darstellung
+
+Alle 61 Aminosäurecodons sind einzeln anklickbar; die drei Stopcodons stehen separat.
+Ein Klick fügt genau das gewählte Codon an der Cursorposition ein oder ersetzt die
+Textauswahl. Alle übrigen Zeichen bleiben erhalten. Zum Austausch eines Codons
+bitte das ganze Triplett markieren. Bei Bedarf werden Leerzeichen ergänzt; ein
+Cursor innerhalb eines Tripletts wird nicht automatisch verschoben.
+
+Im mRNA-Modus zeigen die Schaltflächen U statt T und fügen RNA-Codons ein.
+Ein Wechsel des Eingabetyps schreibt bestehenden Text nicht um. Auf schmalen
+Fenstern ist **Aminosäuren & Codons** aufklappbar.
+
+Die nach Autorenrückmeldung ergänzte Korrektur der 2D-Koordinaten trennt die
+geprüften aufeinanderfolgenden Prolinreste. Chemischer Graph und SMILES bleiben
+unverändert; die stereochemischen Keile werden nach der Neuanordnung bestimmt.
+Bei erkannten verbleibenden engen Stellen einzelner Prolin-Mischpeptide erscheint
+ein Hinweis. Eine generell überlappungsfreie Darstellung jedes Peptids wird nicht
+zugesichert. [Prüfprotokoll](docs/V0.1a.1_PROLIN_PRUEFUNG.md).
+
+Der Autor hat die Eingabehilfe, die korrigierte Prolin-Anordnung und den PNG-Export
+geprüft und GENLAB ausdrücklich abgenommen. [Autorenabnahme](docs/V0.1a.1_ABNAHME.md).
 
 Für den späteren geführten Unterrichtsweg ist das vom Autor genannte Repository
 [GEN-PROTEINWERKSTATT](https://github.com/ekerzendorfer/GEN-PROTEINWERKSTATT) vorgemerkt.
 Der [dokumentierte Planungsstand](docs/GEN_PROTEINWERKSTATT_ANBINDUNG.md) hält den
 direkten ColabFold-Zugang und die noch abzustimmende Anbindung fest.
 
-Die Startdatei `index.html` und `versions/v0.1a/index.html` enthalten dieselbe
+Die Startdatei `index.html` und `versions/v0.1a.1/index.html` enthalten dieselbe
 freigegebene Einzeldatei. Das Original aus dem Ausgangscommit
 `765e2b9b04602d1168e94e225587f2dfff26f0aa` liegt unter
 `versions/original-765e2b9/index.html` (unveränderter Git-Blob
 `1f89b6e5a768312d2a1a8f2deb9789859ba9fcae`).
 
-**Dokumentation:** [Autorenabnahme und kompakter Browsertest](docs/V0.1a_ABNAHME.md) ·
+**Dokumentation:** [Aktuelle Autorenabnahme](docs/V0.1a.1_ABNAHME.md) ·
 [Fachprüfung, Quellen und Testprotokoll](docs/V0.1a_PRUEFUNG.md) ·
 [Änderungsprotokoll](CHANGELOG.md) ·
-[Übergabe für den Artikelchat](docs/GENLAB_V0.1a_Artikel_Uebergabe.md).
+[Übergabe für den Artikelchat](docs/GENLAB_V0.1a.1_Artikel_Uebergabe.md).
 
-## V0.1a: begrenzte fachliche Revision
+## Fachliche Basis aus V0.1a
 
 - Explizite Tabelle aller 64 Codons des genetischen Standardcodes, NCBI-Tabelle 1.
   Die bisherige Codonzuordnung war bereits korrekt und wurde vollständig gegengeprüft.
@@ -54,14 +80,14 @@ freigegebene Einzeldatei. Das Original aus dem Ausgangscommit
 
 ## Nutzung
 
-Die Datei `versions/v0.1a/index.html` herunterladen und in einem aktuellen Browser
+Die Datei `versions/v0.1a.1/index.html` herunterladen und in einem aktuellen Browser
 öffnen. Alternativ im Repository lokal starten:
 
 ```bash
 python -m http.server 8000
 ```
 
-Dann `http://localhost:8000/versions/v0.1a/` öffnen. Für die 2D-Zeichnung wird
+Dann `http://localhost:8000/` öffnen. Für die 2D-Zeichnung wird
 SmilesDrawer 2.0.1 über das CDN unpkg geladen. Übersetzung, Sequenz, FASTA und
 SMILES benötigen keine laufende externe Berechnung. Es gibt kein Backend,
 keinen API-Key und keinen automatischen Sequenzupload.
@@ -80,6 +106,7 @@ Der Export entfernt leere Flächen und ergänzt rundum 16 Pixel weißen Rand.
 | `AAT GAT CAA GAA` | Asn–Asp–Gln–Glu |
 | `ATT ACT` | L-Ile–L-Thr |
 | `CCT CCG GGT` | Pro–Pro–Gly |
+| `CCC CCC CCC CCC CCC` | Fünf aufeinanderfolgende Prolinreste |
 
 ## Modellgrenzen
 
@@ -108,19 +135,29 @@ innerhalb dieser Datei als `genlab-core` markiert und wird von den Tests direkt
 geladen; es gibt keine separate, möglicherweise abweichende Testimplementierung.
 
 ```bash
-node --test tests/core.test.mjs
+GENLAB_HTML=versions/v0.1a.1/index.html node --test tests/core.test.mjs
 python tests/chemistry_test.py
 ```
 
 Die chemische Prüfung benötigt Python mit RDKit. Ihre Referenzstrukturen stammen
 unabhängig aus `MolFromSequence`; Codontests verwenden die NCBI-Referenzzeile.
 Weitere Testhinweise stehen im [Prüfprotokoll](docs/V0.1a_PRUEFUNG.md).
-Für die 12 Browser-Prüfgruppen zusätzlich `http://localhost:8000/tests/browser.html`
+Die folgenden älteren Prüfstände sind weiterhin auf die archivierte V0.1a bezogen.
+Für deren 12 Browser-Prüfgruppen zusätzlich `http://localhost:8000/tests/browser.html`
 öffnen und „Browserprüfung starten“ wählen. Der Prüfstand testet auch kontrolliert
 verzögerte Bildberechnungen und ausgefallene externe Bibliotheksaufrufe.
 Für die drei ergänzenden Darstellungsgruppen `http://localhost:8000/tests/rendering.html`
 öffnen: IT-Textüberlappung, pixelgetreuer PNG-Zuschnitt einschließlich Bildkopie,
 30-Ala-Zoom und Rückkehr zur Einpassansicht. Zusätzlich wurde die Struktur visuell geprüft.
+
+Für V0.1a.1 `tests/codons.html` und `tests/proline.html` öffnen. Dokumentiert sind
+sechs Codon-Browsergruppen, 32 zusätzliche Prolin-Geometriefälle (alle P2–P30
+plus drei Mischfälle) und 44 unabhängige chemische Rekonstruktionen der
+gezeichneten Stereochemie. Die 14 Kerngruppen wurden mit V0.1a.1 erneut geprüft;
+die 435 Strukturvergleiche der Basisrevision bleiben Nachweis des bytegleichen
+Chemiekerns. Die Protokolle unterscheiden übernommene und erneut ausgeführte Tests.
+Die Stereo-Rekonstruktion benötigt das Originalpaket SmilesDrawer 2.0.1 und
+Python/RDKit; der Aufruf steht im Prolin-Prüfprotokoll.
 
 Kleine versionierte Schritte: vorbereiten, fachlich prüfen, Autorenabnahme,
 anschließend ausdrückliche Freigabe für `main`. Keine Änderungen an PROTEINLABOR,
@@ -130,7 +167,7 @@ Hub oder COX-LAB sind Bestandteil dieses Schritts.
 
 - Konzept und ursprüngliche Erstellung: **Mag. Erich Kerzendorfer**, unterstützt
   von **Google Gemini Pro**.
-- Fachliche und technische Revision V0.1a: in Zusammenarbeit mit **ChatGPT**.
+- Fachliche und technische Revisionen V0.1a/V0.1a.1: in Zusammenarbeit mit **ChatGPT**.
 - 2D-Zeichnung: [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) 2.0.1.
 
 Die ursprüngliche README bezeichnet das Projekt als MIT-lizenziert.

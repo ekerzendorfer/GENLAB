@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## V0.1a.1 – 30.11.2026 – Prüffassung: Codon-Eingabe und Prolin-Darstellung
+## V0.1a.1 – 30.11.2026 – freigegeben: Codon-Eingabe und Prolin-Darstellung
 
 - Alle Codons der Aminosäureliste einzeln anklickbar; drei Stopcodons separat.
 - Einfügen an der Cursorposition oder Ersetzen der ausdrücklichen Textauswahl.
@@ -18,8 +18,11 @@
 - Direkter ColabFold-Link erhalten; vom Autor erfolgreich getesteten Notebook-Zugang
   und vorgesehenes Repository GEN-PROTEINWERKSTATT im Planungsstand dokumentiert.
 
-Datei: `versions/v0.1a.1/index.html`. Die aktive V0.1a bleibt bis zur Autorenfreigabe
-unverändert. Kompakte Abnahme: `docs/V0.1a.1_ABNAHME.md`.
+Datei: `versions/v0.1a.1/index.html`, identisch zur aktiven `index.html`.
+Der Autor hat die Codon-Eingabehilfe, die korrigierte Prolin-Anordnung und
+den PNG-Export geprüft und GENLAB ausdrücklich abgenommen. Die README
+beschreibt diesen freigegebenen Stand. Vorherige Version und Original bleiben
+erhalten. Abnahme: `docs/V0.1a.1_ABNAHME.md`.
 Prüfung: 14/14 Kerngruppen; bestehende 6/6 Codon-Browsergruppen;
 32/32 zusätzliche Geometriefälle im Browser (alle P2–P30 plus drei Mischfälle);
 44/44 chemische Prüfungen der tatsächlichen Zeichenkoordinaten und Keile.
