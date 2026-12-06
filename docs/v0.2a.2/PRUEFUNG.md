@@ -63,3 +63,19 @@ GENLAB_HTML=versions/v0.2a.2/index.html node --test tests/core.test.mjs tests/v0
 Der optionale Parameter `--upload-dir` des Auswertungsskripts prüft zusätzlich
 die vom Autor separat gelieferten PDB-Dateien. Die Testdatei V0.2a.2 überprüft
 Originaldaten, eingebettete Datensätze, Sequenzzuordnung und Fit-Übereinstimmung.
+
+## Ergebnis der Entwicklungsprüfung
+
+45 JavaScript-Testgruppen und 10 Notebook-Testgruppen bestanden. Die neue
+Prüffassung wurde vom Hub aus im Browser geöffnet. Geprüft wurden UGG → Trp,
+W6G und GGG → Gly, beide geometrischen Vergleiche, 20 Diagramm-Einzelwerte,
+Positionswechsel, Protokollkopie, die Sperre von B beim vorzeitigen Stopp und
+die Wiederverwendung desselben Modells nach synonymem Austausch. Die beiden
+bestehenden CA2-Ziele blieben gleich. Für die Abnahme ist eine direkt lesbare
+[HTML-Anleitung](ABNAHME.html) vorhanden.
+
+Der Prüf-Browser stellt kein WebGL bereit. Für beide Vergleiche wurden je zwei
+Cα-Kurven in der SVG-Ersatzansicht dargestellt; der Wechsel XY → XZ ändert die
+Projektion wie vorgesehen. Die Werte im Diagramm, die Zuordnung und die
+RMSD-Ausgabe benötigen kein WebGL. Drehen, Einpassen, 3D-Restmarkierung und
+pLDDT-Färbung im Molekül bleiben Prüfungen am Zielgerät.
