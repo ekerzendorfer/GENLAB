@@ -1,0 +1,42 @@
+<section id="tc5bGuide" class="card tc-guide" aria-labelledby="tcGuideHeading">
+  <div class="research-heading"><h2 id="tcGuideHeading">TC5b erforschen</h2><span class="badge">Ohne eigenen Fold-Lauf</span></div>
+  <p>Was ändert ein einzelner Basenaustausch, und welche Fragen bleiben danach offen? Die beiden berechneten Modelle und die experimentelle Referenz sind in dieser Fassung enthalten.</p>
+  <nav class="tc-steps" aria-label="Stationen des TC5b-Lernwegs">
+    <a href="#tcStep1">1 · Übersetzen</a><a href="#tcStep2">2 · Am Experiment prüfen</a><a href="#tcStep3">3 · Vermuten</a><a href="#tcStep4">4 · Modelle vergleichen</a><a href="#tcStep5">5 · Begründen</a>
+  </nav>
+  <div class="tc-station" id="tcStep1">
+    <h3>1. Von der RNA zur Peptidkette</h3>
+    <p>Lade TC5b als Ausgangssequenz A. Suche im RNA-Schema Codon 6 (UGG) und klicke es an. Welcher Rest wird an Position 6 eingebaut? Erkläre, weshalb das letzte Codon keinen weiteren Rest liefert.</p>
+    <button id="tcStart" class="btn-example">TC5b laden und RNA ansehen</button>
+  </div>
+  <div class="tc-station" id="tcStep2">
+    <h3>2. Trifft die Vorhersage die experimentelle Struktur?</h3>
+    <p>Vergleiche das vorbereitete KI-Modell von A mit der NMR-Referenz 1L2Y. Suche die markierte Position 6. Prüfe, wie gut sich die Rückgrate überlagern und ob du die Seitenketten in beiden Modellen wiedererkennst.</p>
+    <button id="tcShowA" class="btn-example" disabled>KI A und NMR-Referenz vergleichen</button>
+  </div>
+  <div class="tc-station" id="tcStep3">
+    <h3>3. Was könnte der Austausch an Position 6 bewirken?</h3>
+    <div class="study-grid">
+      <div class="study-panel"><h4>Tryptophan (Trp, W)</h4><p>Die Seitenkette trägt einen großen aromatischen Indolring. Im TC5b-Käfig liegt sie zwischen Seitenketten, darunter Prolinringe. Kontakte in diesem dicht gepackten Bereich können die Faltung begünstigen.</p></div>
+      <div class="study-panel"><h4>Glycin (Gly, G)</h4><p>Seine Seitenkette ist ein Wasserstoffatom. Der Indolring und die von ihm gebildeten Kontakte fallen bei W6G weg. Auch die Beweglichkeit des Rückgrats kann sich ändern.</p></div>
+    </div>
+    <p><strong>Dein Auftrag.</strong> Formuliere vor dem Vergleich eine Vermutung zur räumlichen Form. Teste danach den Basenaustausch T → G in der codierenden DNA an Base 16. Welches RNA-Codon entsteht?</p>
+    <div class="btn-group"><a href="#protocolHeading" class="btn-link btn-secondary">Vermutung notieren</a><button id="tcSetB" class="btn-example" disabled>W6G einsetzen und RNA ansehen</button></div>
+  </div>
+  <div class="tc-station" id="tcStep4">
+    <h3>4. Was ändert sich in den beiden Vorhersagen?</h3>
+    <p>Wähle die Überlagerung und prüfe das pLDDT-Diagramm. Vergleiche Position 6 mit zwei weiter entfernten Positionen. Sinkt das Modellvertrauen nur an der geänderten Stelle?</p>
+    <button id="tcShowAB" class="btn-example" disabled>KI A und W6G-Modell vergleichen</button>
+    <p id="tcGuideStatus" class="hint" role="status">Starte mit Station 1. Für den Modellvergleich A/B setze anschließend W6G in B ein.</p>
+  </div>
+  <div class="tc-station" id="tcStep5">
+    <h3>5. Was kannst du begründen?</h3>
+    <p>Schreibe drei Sätze: Was folgt sicher aus dem Standardcode? Was zeigen diese zwei Rechnungen? Welche experimentelle Messung bräuchtest du, um eine Änderung der Stabilität zu prüfen?</p>
+    <a href="#protocolHeading" class="btn-link btn-secondary">Forschungsprotokoll öffnen</a>
+    <details><summary>Zum Nachlesen nach der eigenen Auswertung</summary>
+      <p>Gesichert ist der Austausch Trp → Gly in der übersetzten Folge. B hat in diesem Lauf ein niedrigeres lokales Modellvertrauen. Aus pLDDT und dem Abstand zweier Modelle lässt sich keine gemessene Stabilität berechnen. Eine experimentelle Vergleichsmessung könnte etwa die gefalteten Anteile von A und B bei verschiedenen Temperaturen unter gleichen Bedingungen untersuchen.</p>
+      <p>Die Originalarbeit beschreibt den Trp-Käfig. Versuche mit anderen Austauschen an Trp6 (W6F und W6H) stützen die Bedeutung der Position. Für W6G liefert die hier verlinkte Arbeit Molekulardynamik, keine experimentelle Struktur dieses Modells.</p>
+      <p><a href="https://doi.org/10.1038/nsb798" target="_blank" rel="noopener noreferrer">Originalarbeit zu TC5b</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3166533/" target="_blank" rel="noopener noreferrer">Experimente zu anderen Trp6-Varianten</a> · <a href="https://www.sciencedirect.com/science/article/abs/pii/S2210271X11003136" target="_blank" rel="noopener noreferrer">W6G in einer MD-Simulation</a></p>
+    </details>
+  </div>
+</section>
