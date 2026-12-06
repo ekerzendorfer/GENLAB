@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-NOTEBOOK_NAME = "GPL_ColabFold_V0_1_1.ipynb"
+NOTEBOOK_NAME = "GPL_ColabFold_V0_1_2.ipynb"
 
 
 def read(name):

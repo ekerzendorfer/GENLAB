@@ -13,7 +13,7 @@ from unittest import mock
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOK = ROOT / "notebooks/GPL_ColabFold_V0_1_1.ipynb"
+NOTEBOOK = ROOT / "notebooks/GPL_ColabFold_V0_1_2.ipynb"
 nb = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
 source = "".join(nb["cells"][1]["source"])
 pure_source = source.split("# GPL_PURE_BEGIN\n", 1)[1].split("# GPL_PURE_END", 1)[0]

@@ -1,10 +1,13 @@
-# GPL-ColabFold V0.1.1 – Erprobungsfassung
+# GPL-ColabFold V0.1.2
+
+[Notebook V0.1.2 öffnen](GPL_ColabFold_V0_1_2.ipynb). Neben TC5b und W6G stehen die Ausgangsformen GB1 (1PGA, Kette A, 56 AS) und Ubiquitin (1UBQ, Kette A, 76 AS) zur Auswahl. Je Beispiel die GPL-Ergebnisdatei in Zelle 4 sichern. In derselben GPU-Sitzung für das nächste Beispiel die Auswahl wechseln und Zellen 3 und 4 erneut ausführen.
+
+## Vorversion V0.1.1
 
 Das [Notebook GPL_ColabFold_V0_1_1.ipynb](GPL_ColabFold_V0_1_1.ipynb) berechnet eine
 einzelne Peptid-/Proteinkette und gibt das nach mittlerem pLDDT am höchsten
 bewertete Modell als **eine GPL-Ergebnisdatei** zurück. Ein ZIP-Archiv ist dafür
-nicht erforderlich. Ein vollständiger GPU-Lauf ist **noch nicht als bestanden
-dokumentiert**. Diese Fassung ist zur ersten Autoren-Erprobung vorbereitet.
+nicht erforderlich. Die beiden TC5b-Autorenläufe sind im GENLAB-Beispiel dokumentiert.
 
 ## Kleine Korrektur V0.1.1
 

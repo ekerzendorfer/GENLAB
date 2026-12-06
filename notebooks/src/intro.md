@@ -1,10 +1,12 @@
 # GPL · Eine Sequenz vorhersagen und zurück ins GENLAB bringen
 
-**ColabFold-Notebook V0.1.1 · GPU-Einstieg präzisiert · Erprobungsfassung**
+**ColabFold-Notebook V0.1.2 · TC5b, GB1 und Ubiquitin · Erprobungsfassung**
 
 Vier Schritte: **1 Sequenz wählen → 2 Laufzeit vorbereiten → 3 vorhersagen → 4 ansehen und übernehmen.**
 
 Dieses Notebook untersucht **eine einzelne Peptid-/Proteinkette pro Lauf**. Die TC5b-Ausgangssequenz A (20 Aminosäuren) und die Forschungsvariante W6G (B) sind vorbelegt. W6G ersetzt Tryptophan an Position 6 durch Glycin. Ihre tatsächliche Struktur oder biologische Wirkung wird hier **nicht als bekannt vorausgesetzt**.
+
+**Für GB1 und Ubiquitin** sind die Aminosäurefolgen der jeweiligen experimentellen Referenz hinterlegt. Wähle zuerst **GB1 · 1PGA · A (56 AS)**. Sichere nach der Berechnung die GPL-Datei. Wähle dann im selben Auswahlfeld **Ubiquitin · 1UBQ · A (76 AS)** und führe nur die Zellen 3 und 4 erneut aus. So erhältst du für jedes Protein ein eigenes Ausgangsmodell.
 
 ## So beginnst du
 
@@ -19,4 +21,4 @@ Dieses Notebook untersucht **eine einzelne Peptid-/Proteinkette pro Lauf**. Die 
 
 **Was das Ergebnis bedeutet:** ColabFold sagt eine mögliche räumliche Struktur voraus; es simuliert nicht den zeitlichen Faltungsweg. Ausgegeben wird das unter den berechneten Modellen **nach mittlerem pLDDT am höchsten bewertete Modell**. pLDDT beschreibt das lokale Modellvertrauen. Es ist kein Messwert für Stabilität oder biologische Funktion. Ähnliche Modelle vor/nach einer Mutation schließen eine biologische Wirkung nicht aus.
 
-Diese Erprobungsfassung wurde auf Notebook-Struktur, die gepinnte ColabFold-Schnittstelle und die Validierung/Exportlogik geprüft. **Ein vollständiger GPU-Lauf ist noch nicht als bestanden dokumentiert.** Colab-GPU und der Suchdienst können zeitweise nicht verfügbar sein; vorbereitete Unterrichtsmodelle bleiben deshalb ein eigener, notwendiger Bestandteil des Lernwegs.
+Diese Erprobungsfassung wurde auf Notebook-Struktur, die gepinnte ColabFold-Schnittstelle und die Validierung/Exportlogik geprüft. Für TC5b und W6G liegen Autorenläufe aus V0.1.1 vor. Die beiden neuen Beispiele sind zur Berechnung vorbereitet. Colab-GPU und der Suchdienst können zeitweise nicht verfügbar sein; vorbereitete Unterrichtsmodelle bleiben deshalb ein eigener, notwendiger Bestandteil des Lernwegs.
