@@ -1,0 +1,70 @@
+<section class="card" id="mutationSection" aria-labelledby="mutationHeading">
+  <h2 id="mutationHeading">4. Ausgangssequenz sichern · eine Variante untersuchen</h2>
+  <p class="hint">Sichere zuerst eine gültige Sequenz als <strong>A</strong>. Sie bleibt erhalten, während du die Eingabe als <strong>Arbeitssequenz B</strong> veränderst. Beim Laden des TC5b-Beispiels ist A bereits gesichert.</p>
+  <div class="btn-group"><button id="btnSaveA" disabled>Aktuelle Sequenz als A sichern</button><button id="btnRestoreA" class="btn-secondary" disabled>Ausgangssequenz A wieder einsetzen</button></div>
+  <div class="study-grid">
+    <div class="study-panel"><h3>Ausgangssequenz A</h3><div id="baselineSequence" class="sequence-readout">Noch keine Ausgangssequenz gesichert.</div><button id="btnCopyA" class="btn-secondary" disabled>FASTA von A kopieren</button></div>
+    <div class="study-panel"><h3>Arbeitssequenz B</h3><div id="variantSequence" class="sequence-readout">Die aktuelle Eingabe erscheint hier.</div><button id="btnCopyB" class="btn-secondary" disabled>FASTA von B kopieren</button></div>
+  </div>
+  <div class="btn-group" aria-label="TC5b-Mutationsbeispiele"><button id="btnSynonymous" class="btn-secondary" disabled>Synonym: Asn bleibt Asn</button><button id="btnW6G" class="btn-secondary" disabled>Missense: W6G</button><button id="btnEarlyStop" class="btn-secondary" disabled>Vorzeitiger Stopp: W6*</button></div>
+  <p id="presetHelp" class="hint">Die drei Beispiele beziehen sich auf die synthetische TC5b-Codonfolge. Jeder Eingriff geht von A aus.</p>
+  <div class="mutation-inputs">
+    <label for="mutationPosition">Basenposition in A<input id="mutationPosition" type="number" min="1" step="1" value="16"></label>
+    <label for="mutationBase">Neue Base<select id="mutationBase"><option>A</option><option>C</option><option>G</option><option>T</option></select></label>
+    <button id="btnApplyMutation" disabled>Eine Base in B austauschen</button>
+  </div>
+  <div id="mutationStatus" class="message" role="status">Noch kein Vergleich.</div>
+  <p class="hint">Bei einer reinen Proteinsequenz sind die ursprünglichen Codons unbekannt. Du kannst nach dem Sichern von A die Aminosäurefolge im Eingabefeld bearbeiten. Das ist eine Änderung auf Proteinebene; eine DNA wird dafür nicht erfunden.</p>
+  <details><summary>Was folgt aus einer Mutation – und was bleibt offen?</summary><div class="details-content">
+    <p><strong>Synonym:</strong> gleiche Aminosäuresequenz; ein vorhandenes Proteinmodell kann weiterverwendet werden. Mögliche Wirkungen auf RNA oder Translation werden hier nicht berechnet.</p>
+    <p><strong>Missense:</strong> eine Aminosäure ändert sich. W6G ersetzt den großen Trp-Seitenrest durch Gly. Welche Folgen könnte das für die Anordnung haben? Die Struktur und Stabilität dieser Variante sind hier zunächst eine Forschungsfrage.</p>
+    <p><strong>Vorzeitiger Stopp:</strong> die Übersetzung endet früher. Das Modell sagt nicht, wie viel dieses Produkts in einer Zelle entsteht oder ob es stabil gefaltet ist.</p>
+    <p>AlphaFold ist kein verlässlicher Funktionstest einer Punktmutation. Ähnliche Modelle schließen eine biologische Wirkung nicht aus. <a href="https://www.ebi.ac.uk/training/online/courses/alphafold/an-introductory-guide-to-its-strengths-and-limitations/strengths-and-limitations-of-alphafold/" target="_blank" rel="noopener noreferrer">EMBL-EBI: Grenzen von AlphaFold ↗</a></p>
+  </div></details>
+</section>
+<section class="card" id="modelSection" aria-labelledby="modelResearchHeading">
+  <div class="research-heading"><h2 id="modelResearchHeading">5. Räumliche Struktur · Herkunft prüfen</h2><span class="badge">Experiment / KI getrennt</span></div>
+  <p class="hint">Die experimentelle TC5b-Referenz steht sofort bereit. Eigene KI-Ergebnisse lassen sich einzeln aus dem GPL-Notebook übernehmen – ohne ein ZIP-Ergebnisarchiv zu entpacken.</p>
+  <div class="btn-group">
+    <button id="btnShowExperiment" class="btn-example">Experimentelle TC5b-Struktur ansehen</button>
+    <a id="gplNotebookLink" class="btn-link" href="__COLAB_NOTEBOOK_URL__" target="_blank" rel="noopener noreferrer">GPL-Fold-Notebook öffnen ↗</a>
+  </div>
+  <p class="hint">Im Notebook „TC5b · Ausgangsform A“ oder „TC5b · W6G B“ wählen. Für eigene Sequenzen FASTA von A beziehungsweise B kopieren und dort einfügen. Der Link sendet keine Sequenz automatisch.</p>
+  <details id="importDetails"><summary>Ein berechnetes Ergebnis übernehmen</summary>
+    <div class="details-content">
+      <div class="import-fields">
+        <label for="modelSlot">Zuordnung<select id="modelSlot"><option value="A">Ausgangssequenz A</option><option value="B">Arbeitssequenz B</option></select></label>
+        <label for="foldFile">GPL-Ergebnisdatei auswählen<input id="foldFile" type="file" accept=".json,application/json"></label>
+      </div>
+      <p class="hint">Die Sequenz im Ergebnis und in den PDB-Koordinaten muss exakt zur gewählten Zuordnung passen. Maximal 10 MiB. Herkunftsangaben stammen aus der Ergebnisdatei.</p>
+      <details><summary>Alternativ: Ergebnistext aus dem Notebook einfügen</summary><label class="hint" for="foldPaste">Vollständiger GPL-Ergebnistext:</label><textarea id="foldPaste" class="fold-paste" spellcheck="false"></textarea><button id="btnImportPaste">Ergebnistext prüfen &amp; übernehmen</button></details>
+      <div id="importStatus" class="message" role="status" hidden></div>
+    </div>
+  </details>
+  <div class="settings" style="margin-top:16px">
+    <label>Ansicht<select id="modelMode"><option value="experiment">Experiment · TC5b</option><option value="A" disabled>KI · Ausgangssequenz A</option><option value="B" disabled>KI · Arbeitssequenz B</option><option value="A-experiment" disabled>KI A ↔ Experiment · ausgerichtet</option><option value="A-B" disabled>KI A ↔ KI B · ausgerichtet</option></select></label>
+    <label>Darstellung<select id="modelStyle"><option value="cartoon">Cartoon + Seitenketten</option><option value="stick">Stäbchen</option><option value="sphere">Kugel-Stab-Modell</option></select></label>
+    <button id="btnFit3D" class="btn-secondary" disabled>3D-Ansicht einpassen</button>
+  </div>
+  <div id="researchViewer" class="model-view"><div class="model-placeholder">„Experimentelle TC5b-Struktur ansehen“ öffnet die vorbereitete NMR-Referenz.</div></div>
+  <div id="modelLegend" class="model-legend"></div>
+  <div id="modelStatus" class="message" role="status">Noch keine 3D-Ansicht geladen.</div>
+  <div id="modelMetadata" class="model-metadata"></div>
+  <details><summary>Wie wird verglichen?</summary><div class="details-content">
+    <p>Experiment: PDB 1L2Y, Kette A, Modell 1 aus einem Ensemble von 38 NMR-Modellen. Modell 1 ist eine festgelegte Auswahl, kein Qualitätsrang. Die Koordinaten wurden unverändert übernommen. Die B-Faktor-Spalte dieser experimentellen Datei wird nicht als pLDDT ausgelegt.</p>
+    <p>KI-Vorhersagen: pLDDT beschreibt das lokale Modellvertrauen auf einer Skala von 0 bis 100. Es ist keine gemessene Stabilität und kein Nachweis der biologischen Funktion. „Rang 1“ bezeichnet das vom jeweiligen Lauf am höchsten bewertete Modell.</p>
+    <p>Die Überlagerung richtet entsprechende Cα-Atome durch Drehung und Verschiebung aus. Die Basis unterstützt gleiche Sequenzen oder genau einen Aminosäureaustausch gleicher Kettenlänge. Einfügungen, Deletionen und stark veränderte Sequenzen benötigen später eine gesonderte Restzuordnung.</p>
+    <p>Ein Vergleich KI A ↔ Experiment prüft die Übereinstimmung mit der Referenz. KI A ↔ KI B zeigt Unterschiede zwischen Vorhersagen; daraus allein folgt kein experimenteller Mutationseffekt. Bekannte PDB-Strukturen können zum Trainingswissen der KI gehören: dies ist kein unabhängiger Blindtest.</p>
+    <p><a href="https://www.rcsb.org/structure/1L2Y" target="_blank" rel="noopener noreferrer">RCSB: 1L2Y</a> · <a href="https://doi.org/10.1038/nsb798" target="_blank" rel="noopener noreferrer">Originalarbeit: Designing a 20-residue protein</a></p>
+  </div></details>
+</section>
+<section class="card" aria-labelledby="protocolHeading">
+  <h2 id="protocolHeading">Mein Forschungsprotokoll</h2>
+  <p class="hint">Trenne deine Vermutung von der Beobachtung. Die Einträge bleiben in diesem Tab erhalten; vor dem Schließen bitte kopieren oder speichern.</p>
+  <label for="noteHypothesis">Meine Vermutung vor dem Vergleich</label><textarea id="noteHypothesis" class="note-input"></textarea>
+  <label for="noteObservation">Meine Beobachtung an Sequenz und Struktur</label><textarea id="noteObservation" class="note-input"></textarea>
+  <label for="noteConclusion">Meine Begründung und offene Fragen</label><textarea id="noteConclusion" class="note-input"></textarea>
+  <div class="btn-group"><button id="btnCopyProtocol">Protokoll kopieren</button><button id="btnDownloadProtocol" class="btn-secondary">Protokoll als Text speichern</button></div>
+  <div id="protocolStatus" class="message" role="status" hidden></div>
+  <textarea id="protocolFallback" class="synced-fasta" readonly hidden aria-label="Forschungsprotokoll zum manuellen Kopieren"></textarea>
+</section>

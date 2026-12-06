@@ -1,5 +1,15 @@
 # GENLAB – vom genetischen Code zum Peptid
 
+> **Entwicklung zur Autorenabnahme: V0.2a.1 · 6. Dezember 2026.**
+> [Neue GENLAB-Basis mit TC5b öffnen](https://raw.githack.com/ekerzendorfer/GENLAB/dev/genlab-v0.2a.1/versions/v0.2a.1/index.html?example=tc5b)
+> · [Geführte Abnahme im Browser](https://raw.githack.com/ekerzendorfer/GENLAB/dev/genlab-v0.2a.1/docs/v0.2a.1/ABNAHME.html)
+> · [GPL-Hub V0.1a](https://raw.githack.com/ekerzendorfer/GENLAB/dev/genlab-v0.2a.1/previews/gpl-v0.1a/index.html)
+> · [GPL-Fold-Notebook V0.1](https://colab.research.google.com/github/ekerzendorfer/GENLAB/blob/b22d4e094f1e9b08c88ce9f531a47f677e4e5e65/notebooks/GPL_ColabFold_V0_1.ipynb).
+>
+> Die neue Fassung liegt ausschließlich im Entwicklungsstrang. `index.html` und
+> die freigegebenen Fassungen bleiben erhalten. Die nachstehende bisherige
+> Bedienbeschreibung bezieht sich weiterhin auf V0.1a.1.
+
 **V0.1a.1 · vom Autor abgenommen · 30. November 2026**
 
 Browserbasiertes Einzeldatei-Labor für den Biologie- und Chemieunterricht (SEK I/II).
@@ -9,9 +19,46 @@ Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Pep
 
 | Stand | Einstieg | Status |
 |---|---|---|
+| **V0.2a.1** | [Neue Basis](versions/v0.2a.1/index.html) · [Prüfung](docs/v0.2a.1/PRUEFUNG.md) | **Zur Autorenabnahme; noch nicht auf main veröffentlicht** |
 | **V0.1a.1** | [GENLAB öffnen](https://ekerzendorfer.github.io/GENLAB/) · [Versionslink](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a.1/) | **Vom Autor abgenommen und freigegeben** |
 | V0.1a | [Vorherige Version](https://ekerzendorfer.github.io/GENLAB/versions/v0.1a/) | Unverändert erhalten |
 | Bestehendes Original | [Archiv öffnen](https://ekerzendorfer.github.io/GENLAB/versions/original-765e2b9/) | Bytegleich erhalten |
+
+## Neue Forschungsbasis V0.2a.1
+
+- Ein gemeinsames Feld für Protein-Einbuchstabencode und einen FASTA-Eintrag;
+  umschaltbare Textform und automatisch ergänztes Protein-FASTA. DNA und RNA
+  bleiben ausdrücklich auswählbare Eingabearten.
+- Schematische RNA mit Codonzuordnung. Die chemische Peptidzeichnung bleibt auf
+  30 Aminosäuren begrenzt; ab 31 erscheint die vollständige Folge im
+  Dreibuchstabencode. Es erfolgt keine Kürzung.
+- TC5b als durchgängiges Beispiel: 20 Aminosäuren, eine ausdrücklich synthetische
+  Codonfolge, gesicherte Ausgangssequenz A und getrennte Arbeitssequenz B.
+  Vorbereitet sind eine synonyme Änderung, W6G und ein vorzeitiger Stopp.
+- Die experimentelle Referenz 1L2Y (Kette A, Modell 1 aus 38 NMR-Modellen) liegt
+  mit nachvollziehbarer Herkunft im Repository. Sie wird nicht als KI-Ergebnis
+  oder als Struktur einer Mutation bezeichnet.
+- Einzelne GPL-Ergebnisdateien oder kopierte Ergebnistexte aus dem neuen
+  Notebook werden gegen die tatsächliche Proteinsequenz in den PDB-Koordinaten
+  geprüft. Passende A-/B-Modelle können starr ausgerichtet verglichen werden.
+- Ein einfaches Forschungsprotokoll hält Vermutung, Beobachtung und Begründung
+  zusammen mit Sequenzen und Modellangaben fest.
+
+**Noch offen:** Ein realer GPU-Durchlauf des neuen Notebooks und die Kuratierung
+der TC5b-/W6G-Vorhersagen. Erst danach kann der vollständige vorbereitete
+KI-Strukturvergleich ohne eigenen Fold-Lauf freigegeben werden. Die 3D-Ansicht
+benötigt WebGL und bleibt Teil der Autorenprüfung am Zielgerät.
+
+Die Hub-Dateien liegen zur gemeinsamen Prüfung vorübergehend unter
+`previews/gpl-v0.1a/`. Das bestehende, noch leere Repository
+`GEN-PROTEINWERKSTATT` wird vor der Autorenfreigabe nicht auf `main` initialisiert.
+Die spätere Abtrennung des Sequenzbereichs aus PROTEINLABOR ist ein eigener
+kleiner Entwicklungsschritt. PROTEINLABOR und COX-LAB wurden hier nicht verändert.
+
+**Entwicklungsquellen:** `src/v0.2a.1/`; Aufbau mit
+`python scripts/build-v0.2a.1.py`. Das Ergebnis bleibt eine portable HTML-Datei.
+Die übernommenen Chemie- und Layoutkerne sind bytegleich mit V0.1a.1.
+[TC5b-Daten und Fachprüfung](docs/tc5b/README.md).
 
 ## In drei Schritten beginnen
 

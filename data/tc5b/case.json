@@ -1,0 +1,252 @@
+{
+  "schema": "gpl-case",
+  "schemaVersion": 1,
+  "caseVersion": "0.1.0",
+  "id": "tc5b",
+  "title": "Trp-cage / TC5b",
+  "status": "sequence-and-experimental-reference",
+  "sequence": "NLYIQWLKDGGPSSGRPPPS",
+  "length": 20,
+  "syntheticCodingDna": "AATCTGTATATTCAATGGCTGAAAGATGGTGGTCCTTCTTCTGGTCGTCCTCCTCCTTCTTAA",
+  "syntheticCodingDnaGrouped": "AAT CTG TAT ATT CAA TGG CTG AAA GAT GGT GGT CCT TCT TCT GGT CGT CCT CCT CCT TCT TAA",
+  "rna": "AAUCUGUAUAUUCAAUGGCUGAAAGAUGGUGGUCCUUCUUCUGGUCGUCCUCCUCCUUCUUAA",
+  "codingNucleotideCount": 60,
+  "inputNucleotideCount": 63,
+  "terminalStopCodon": "TAA",
+  "translationMode": "fragment",
+  "frame": 1,
+  "geneticCode": 1,
+  "nucleotideProvenance": "synthetic_example",
+  "nucleotideExplanation": "Diese Codonfolge ist eine mögliche synthetische Codierung der TC5b-Sequenz. Sie ist kein nachgewiesenes natürliches Gen. Der Fragmentmodus erhält den N-terminalen Asn-Rest ohne zusätzliches Methionin. 60 codierende Basen plus TAA ergeben 63 Eingabebasen.",
+  "experimental": {
+    "kind": "experimental",
+    "pdbId": "1L2Y",
+    "chain": "A",
+    "model": 1,
+    "method": "SOLUTION NMR",
+    "path": "1L2Y_model1_chainA.pdb",
+    "format": "pdb",
+    "sha256": "5c83f78dc16e312cbc754d32b882e26895c263896503a8df0b06a27fc9b7063a",
+    "source": "https://www.rcsb.org/structure/1L2Y",
+    "downloadUrl": "https://files.rcsb.org/download/1L2Y.pdb",
+    "originalPath": "1L2Y_original.pdb",
+    "originalSha256": "5d1bbb545a312dfff1ae1e64b6d8addecb2f561ddc4011aeb5bee9d1dfcd4438",
+    "retrievedDate": "2026-12-06",
+    "entryVersion": "1.5",
+    "entryRevisionDate": "2024-05-08",
+    "ensembleModelCount": 38,
+    "depositedResidueCount": 20,
+    "modeledResidueCount": 20,
+    "coordinateAtomCountIncludingHydrogens": 304,
+    "caAtomCount": 20,
+    "sequence": "NLYIQWLKDGGPSSGRPPPS",
+    "residueMap": [
+      {
+        "sequencePosition": 1,
+        "chain": "A",
+        "residueNumber": 1,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 2,
+        "chain": "A",
+        "residueNumber": 2,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 3,
+        "chain": "A",
+        "residueNumber": 3,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 4,
+        "chain": "A",
+        "residueNumber": 4,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 5,
+        "chain": "A",
+        "residueNumber": 5,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 6,
+        "chain": "A",
+        "residueNumber": 6,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 7,
+        "chain": "A",
+        "residueNumber": 7,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 8,
+        "chain": "A",
+        "residueNumber": 8,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 9,
+        "chain": "A",
+        "residueNumber": 9,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 10,
+        "chain": "A",
+        "residueNumber": 10,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 11,
+        "chain": "A",
+        "residueNumber": 11,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 12,
+        "chain": "A",
+        "residueNumber": 12,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 13,
+        "chain": "A",
+        "residueNumber": 13,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 14,
+        "chain": "A",
+        "residueNumber": 14,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 15,
+        "chain": "A",
+        "residueNumber": 15,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 16,
+        "chain": "A",
+        "residueNumber": 16,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 17,
+        "chain": "A",
+        "residueNumber": 17,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 18,
+        "chain": "A",
+        "residueNumber": 18,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 19,
+        "chain": "A",
+        "residueNumber": 19,
+        "insertionCode": ""
+      },
+      {
+        "sequencePosition": 20,
+        "chain": "A",
+        "residueNumber": 20,
+        "insertionCode": ""
+      }
+    ],
+    "selectionExplanation": "Modell 1 aus dem eingereichten NMR-Ensemble. Die Auswahl ist kein Qualitätsrang; die 38 Modelle sind keine gemessenen Gleichgewichtshäufigkeiten. Die Koordinaten wurden unverändert übernommen.",
+    "confidenceExplanation": "Experimentelle NMR-Referenz. Die B-Faktor-Spalte wird nicht als pLDDT interpretiert."
+  },
+  "predictions": [],
+  "predictionStatus": "pending_real_colabfold_runs",
+  "variants": [
+    {
+      "id": "w6g",
+      "label": "W6G · Trp wird Gly",
+      "nucleotidePosition": 16,
+      "from": "T",
+      "to": "G",
+      "residuePosition": 6,
+      "referenceCodon": "TGG",
+      "variantCodon": "GGG",
+      "aaChange": "W6G",
+      "outcome": "missense",
+      "sequence": "NLYIQGLKDGGPSSGRPPPS",
+      "syntheticCodingDna": "AATCTGTATATTCAAGGGCTGAAAGATGGTGGTCCTTCTTCTGGTCGTCCTCCTCCTTCTTAA",
+      "rna": "AAUCUGUAUAUUCAAGGGCUGAAAGAUGGUGGUCCUUCUUCUGGUCGUCCUCCUCCUUCUUAA",
+      "epistemicStatus": "hypothesis",
+      "structuralStatus": "not_predicted",
+      "learningQuestion": "Welche Folgen könnte der Ersatz des großen Trp-Seitenrests durch Gly für die räumliche Anordnung haben?",
+      "interpretation": "Forschungsvariante. Die Übersetzungsänderung ist festgelegt; Struktur und Stabilität werden hier nicht als experimentell bestimmt behauptet. Ähnliche KI-Modelle würden eine biologische Wirkung nicht ausschließen.",
+      "predictions": []
+    },
+    {
+      "id": "n1-synonymous",
+      "label": "Synonym · Asn bleibt Asn",
+      "nucleotidePosition": 3,
+      "from": "T",
+      "to": "C",
+      "residuePosition": 1,
+      "referenceCodon": "AAT",
+      "variantCodon": "AAC",
+      "aaChange": "N1=",
+      "outcome": "synonymous",
+      "sequence": "NLYIQWLKDGGPSSGRPPPS",
+      "syntheticCodingDna": "AACCTGTATATTCAATGGCTGAAAGATGGTGGTCCTTCTTCTGGTCGTCCTCCTCCTTCTTAA",
+      "rna": "AACCUGUAUAUUCAAUGGCUGAAAGAUGGUGGUCCUUCUUCUGGUCGUCCUCCUCCUUCUUAA",
+      "epistemicStatus": "sequence_consequence",
+      "structuralStatus": "same_protein_sequence",
+      "learningQuestion": "Warum bleibt die Aminosäurefolge trotz verändertem Codon gleich?",
+      "interpretation": "Identische Proteinsequenz. Ein Proteinstrukturmodell kann weiterverwendet werden. Mögliche Wirkungen auf RNA oder Translation werden in diesem Modell nicht berechnet.",
+      "predictions": []
+    },
+    {
+      "id": "w6-stop",
+      "label": "W6* · vorzeitiger Stopp",
+      "nucleotidePosition": 17,
+      "from": "G",
+      "to": "A",
+      "residuePosition": 6,
+      "referenceCodon": "TGG",
+      "variantCodon": "TAG",
+      "aaChange": "W6*",
+      "outcome": "nonsense",
+      "sequence": "NLYIQ",
+      "syntheticCodingDna": "AATCTGTATATTCAATAGCTGAAAGATGGTGGTCCTTCTTCTGGTCGTCCTCCTCCTTCTTAA",
+      "rna": "AAUCUGUAUAUUCAAUAGCUGAAAGAUGGUGGUCCUUCUUCUGGUCGUCCUCCUCCUUCUUAA",
+      "epistemicStatus": "sequence_consequence",
+      "structuralStatus": "not_predicted",
+      "learningQuestion": "An welcher Stelle endet die Übersetzung, und welche Basen bleiben danach unübersetzt?",
+      "interpretation": "Das Übersetzungsmodell endet vor Position 6. Es sagt nicht voraus, wie viel dieses kurzen Produkts in einer Zelle entsteht oder ob es stabil gefaltet vorliegt.",
+      "predictions": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "rcsb-1l2y",
+      "kind": "experimental_structure",
+      "url": "https://www.rcsb.org/structure/1L2Y",
+      "doi": "10.2210/pdb1L2Y/pdb"
+    },
+    {
+      "id": "neidigh-2002",
+      "kind": "primary_research",
+      "title": "Designing a 20-residue protein",
+      "doi": "10.1038/nsb798",
+      "url": "https://doi.org/10.1038/nsb798"
+    },
+    {
+      "id": "ncbi-code-1",
+      "kind": "reference",
+      "url": "https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi#SG1"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+/* Research additions stay separate from the released chemistry/layout rules. */
+html { scroll-behavior: smooth; }
+body { background:#edf2f3; }
+header { border-bottom-color:#197b79; }
+.version { background:#e4f3ef; color:#215d54; }
+.research-nav { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:10px; }
+.research-nav a { color:#285d66; font-size:.8rem; text-decoration:none; padding:5px 9px; border:1px solid #d8e6e5; border-radius:20px; }
+.research-nav a:hover { background:#e9f4f2; }
+.research-intro { border-top:4px solid #197b79; }
+.research-intro h2 { font-size:1.25rem; }
+.kicker { font-weight:700; letter-spacing:.07em; text-transform:uppercase; font-size:.73rem; color:#36756d; margin:0 0 7px; }
+.btn-secondary { background:#eaf2f4; color:#254b5b; border:1px solid #b9cdd5; }
+.btn-example { background:#15736c; font-weight:600; }
+.research-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.badge { display:inline-block; padding:4px 9px; border-radius:20px; font-size:.76rem; background:#e9f2f6; color:#315c6e; }
+.rna-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:8px; padding:8px 0; }
+button.codon-unit { display:block; padding:9px 5px; background:#f7fbfa; border:1px solid #cadeda; color:#244449; border-radius:8px; text-align:center; transform:none; min-width:0; }
+button.codon-unit[aria-pressed="true"] { border:2px solid #087f72; background:#e3f6eb; padding:8px 4px; box-shadow:0 0 0 2px #cde9df; }
+.codon-unit.stop-unit { background:#fff6e8; border-color:#d6b479; }
+.codon-unit small { display:block; font-size:.68rem; margin-bottom:5px; }
+.rna-triplet { display:flex; justify-content:center; gap:3px; position:relative; }
+.nucleotide { display:grid; justify-items:center; position:relative; width:35px; gap:4px; }
+.rna-base { font:700 1.05rem monospace; padding:1px 5px; border-radius:4px; color:#254655; background:#e4eff3; }
+.rna-base.base-a { background:#f9e7ce; }.rna-base.base-u { background:#e9e3f6; }
+.rna-base.base-g { background:#deedda; }.rna-base.base-c { background:#dcebf9; }
+.rna-ribose { display:block; position:relative; border:1px solid #4f8582; border-radius:3px 3px 6px 6px; background:#e5f2ee; width:21px; height:18px; font-size:.7rem; }
+.rna-ribose::before { content:""; position:absolute; width:1px; height:5px; background:#4f8582; top:-5px; left:9px; }
+.rna-ribose::after { content:""; position:absolute; width:16px; height:1px; background:#4f8582; top:8px; left:20px; }
+.rna-terminal .rna-ribose::after { display:none; }
+.rna-phosphate { position:absolute; right:-8px; bottom:2px; width:14px; height:14px; border:1px solid #8e9b9e; border-radius:50%; font-size:.55rem; background:white; z-index:1; }
+.rna-residue { display:block; margin-top:8px; font-size:.9rem; font-weight:700; }
+.rna-ends { display:flex; justify-content:space-between; font-weight:700; color:#27655c; font-size:.83rem; }
+.rna-legend { background:#f5f8fa; border-radius:6px; padding:9px 12px; }
+.sequence-canvas { width:100%; align-self:stretch; overflow:auto; padding:20px; min-height:300px; }
+.residue-grid { display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; }
+.residue-tile { display:inline-grid; min-width:48px; text-align:center; padding:6px; background:#edf4f6; border:1px solid #d8e4e9; border-radius:5px; font:600 .85rem monospace; }
+.residue-tile small { font:400 .65rem sans-serif; color:#62747f; margin-bottom:4px; }
+.residue-selected { background:#dff4e3 !important; color:#174d33; box-shadow:inset 0 0 0 2px #319864; }
+.sequence-aa { display:inline-block; border-radius:3px; padding:0 2px; }
+.synced-fasta { width:100%; min-height:85px; resize:vertical; border:1px solid #c6d6dd; background:#f6fafb; border-radius:5px; padding:9px; font:.82rem/1.5 monospace; color:#2c3e50; }
+.study-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
+.study-panel { background:#f4f8fa; border:1px solid #dce5e9; border-radius:7px; padding:12px; min-width:0; }
+.study-panel h3 { margin:0 0 8px; }
+.sequence-readout { font:.83rem/1.65 monospace; overflow-wrap:anywhere; margin:7px 0; max-height:130px; overflow:auto; }
+.mutation-inputs { display:flex; align-items:end; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.mutation-inputs label,.import-fields label { display:grid; gap:5px; font-size:.86rem; }
+.mutation-inputs input { width:110px; padding:8px; border:1px solid #a9b7c0; border-radius:4px; font:inherit; }
+.model-view { position:relative; width:100%; height:480px; border:1px solid #c7d7de; border-radius:7px; margin:12px 0; overflow:hidden; background:white; }
+.model-placeholder { padding:24px; text-align:center; color:#62747f; position:absolute; inset:0; display:grid; place-content:center; }
+.model-view canvas { max-width:100%; }
+.model-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:.82rem; }
+.legend-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+.import-fields { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+.import-fields input[type=file] { max-width:100%; font-size:.85rem; }
+.fold-paste { width:100%; min-height:80px; resize:vertical; font:.78rem monospace; }
+.learning-note { border-left:3px solid #4c9d8c; background:#f0f9f4; padding:10px 12px; }
+.learning-note p { margin:5px 0; }
+.note-input { width:100%; min-height:75px; font:inherit; padding:8px; border:1px solid #c4d2d7; border-radius:5px; resize:vertical; }
+.research-note { font-size:.83rem; color:#546976; }
+.model-metadata { font-size:.82rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:899px) { .study-grid{grid-template-columns:1fr;} .model-view{height:360px;} .research-nav{gap:4px;} }
+@media(max-width:460px) { .rna-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .research-nav a{font-size:.74rem;} .mutation-inputs label{flex:1 1 100px;} }
+@media print { .research-nav,.mutation-inputs,.import-fields,.fold-paste{display:none;} .model-view{height:400px;} }
