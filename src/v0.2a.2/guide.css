@@ -1,0 +1,20 @@
+.tc-guide {border-top:4px solid #197b79}
+.tc-steps {display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0}
+.tc-steps a {color:#18565b;text-underline-offset:3px}
+.tc-station {margin:14px 0;padding:14px;background:#f4f8fa;border:1px solid #d5e4e9;border-radius:8px;scroll-margin-top:12px}
+.tc-station h3,.tc-station h4 {margin:0 0 8px}
+.tc-station p {margin:8px 0}
+.tc-chart-wrap {margin:10px 0}
+.tc-chart-wrap svg {display:block;width:100%;height:auto;max-width:740px;background:white;border-radius:6px}
+.tc-chart-wrap figcaption {margin:5px 0;color:#435760;font-size:.88rem}
+.tc-key-a {color:#185e92;font-weight:700;margin-right:12px}
+.tc-key-b {color:#9e4b10;font-weight:700}
+.tc-values {border-collapse:collapse;width:100%;max-width:700px}
+.tc-values th,.tc-values td {padding:4px 6px;text-align:right;border-bottom:1px solid #d3e2e8;font-size:.84rem}
+.tc-values tr[data-mutation] {background:#fff0d6;font-weight:700}
+.tc-probe {padding:10px 12px;border-left:3px solid #548f95;background:#eef7f7;margin:12px 0}
+.tc-probe p {margin:4px 0}
+#tcGeometry,#tcPositionReadout {overflow-wrap:anywhere}
+.tc-fallback {height:100%;overflow:auto;padding:12px}
+.tc-fallback p {margin:0 0 5px}
+.tc-fallback svg {display:block;width:100%;height:auto;max-height:300px;margin-top:8px}

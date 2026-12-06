@@ -1,0 +1,13 @@
+<section id="tcConfidence" class="tc-station" aria-labelledby="tcConfidenceHeading" hidden>
+  <div class="research-heading"><h3 id="tcConfidenceHeading">Modellvertrauen entlang der Kette</h3><span class="badge">Vorbereitete KI-Modelle</span></div>
+  <p id="tcConfidenceMeans"></p>
+  <figure class="tc-chart-wrap">
+    <svg id="tcChart" viewBox="0 0 640 236" role="img" aria-labelledby="tcChartTitle tcChartDesc"><title id="tcChartTitle">pLDDT der beiden vorbereiteten Modelle</title><desc id="tcChartDesc">TC5b als durchgezogene blaue Linie, W6G als gestrichelte orange Linie. Einzelwerte stehen auch in der Tabelle.</desc></svg>
+    <figcaption><span class="tc-key-a">━ A · TC5b</span> <span class="tc-key-b">┄ B · W6G</span> · schattiert: Position 6</figcaption>
+  </figure>
+  <label for="tcPosition">Position im Diagramm untersuchen</label>
+  <select id="tcPosition"></select>
+  <p id="tcPositionReadout" role="status"></p>
+  <details><summary>Alle 20 Einzelwerte als Tabelle</summary><table class="tc-values" aria-label="pLDDT pro Aminosäureposition"><thead><tr><th scope="col">Position</th><th scope="col">A · Rest</th><th scope="col">A · pLDDT</th><th scope="col">B · Rest</th><th scope="col">B · pLDDT</th></tr></thead><tbody id="tcValues"></tbody></table></details>
+  <p class="hint">pLDDT bezeichnet lokales Modellvertrauen auf einer Skala von 0 bis 100. Die beiden Kurven stammen aus je einem ausgewählten Rang-1-Modell. Sie messen weder die Stabilität des Peptids noch den Anteil gefalteter Moleküle.</p>
+</section>
