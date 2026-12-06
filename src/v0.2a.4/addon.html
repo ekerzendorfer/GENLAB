@@ -1,0 +1,21 @@
+    <details id="tcFrameAddon">
+      <summary>Zusatzversuch · Was ändert eine Base mehr oder weniger?</summary>
+      <p>Untersuche dieselbe Stelle wie bei W6G. Die ersten fünf Aminosäuren kennst du schon. Was liest das Ribosom als sechstes und siebtes Codon?</p>
+      <fieldset><legend>Eingriff an der TC5b-Ausgangsform A</legend>
+        <label><input type="radio" name="tcFrameEdit" value="deletion" checked> Deletion · T an DNA-Position 16 entfernen</label>
+        <label><input type="radio" name="tcFrameEdit" value="insertion"> Insertion · T vor DNA-Position 16 einfügen</label>
+      </fieldset>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Codons 5 bis 8 vergleichen">
+        <table><caption>mRNA in Leserichtung 5′ → 3′ und Übersetzung</caption>
+          <thead><tr><th scope="col">Sequenz</th><th scope="col">Codon 5</th><th scope="col">Codon 6</th><th scope="col">Codon 7</th><th scope="col">Codon 8</th></tr></thead>
+          <tbody id="tcFrameRows"></tbody>
+        </table>
+      </div>
+      <p id="tcFrameResult" role="status"></p>
+      <details><summary>Die ganze mRNA und Peptidfolge der gewählten Variante ansehen</summary>
+        <p>mRNA (5′ → 3′), gruppiert ab Base 1</p><samp id="tcFrameRna"></samp>
+        <p>Peptid (N → C)</p><samp id="tcFramePeptide"></samp>
+      </details>
+      <p><strong>Zum Vergleichen</strong> · W6G und Deletion liefern beide Glycin an Position 6. Erkläre mithilfe von Codon 7, weshalb nur eine dieser Ketten dort endet. Wo liegt bei der Insertion das ursprüngliche Stoppcodon im neuen Raster?</p>
+      <button type="button" class="btn-example" id="tcFrameContinue" disabled>Mit W6G zu Station 4</button>
+    </details>
