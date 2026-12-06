@@ -1,11 +1,12 @@
 """Pure input/export helpers embedded into the GPL notebook; no Colab dependency."""
+import base64
 import hashlib
 import json
 import math
 import re
 from pathlib import Path
 
-GPL_NOTEBOOK_VERSION = "0.1.2"
+GPL_NOTEBOOK_VERSION = "0.1.3"
 COLABFOLD_REVISION = "eb061aa6706959fdffe15e86d27ca08083d6ed8d"
 COLABFOLD_REPOSITORY = "https://github.com/sokrypton/ColabFold"
 TC5B_A = "NLYIQWLKDGGPSSGRPPPS"
@@ -46,6 +47,34 @@ def parse_protein_input(text):
                          "Die Eingabe wurde nicht gekürzt.")
     return {"sequence": sequence, "header": header,
             "inputFormat": "protein-fasta" if header is not None else "protein-sequence"}
+
+
+def read_sequence_upload(upload):
+    """Read either ipywidgets 7 (dict) or 8 (tuple) upload data."""
+    files = list(upload.values()) if isinstance(upload, dict) else list(upload)
+    if len(files) != 1:
+        raise ValueError("Bitte genau eine Sequenzdatei auswählen.")
+    content = files[0]["content"]
+    if len(content) > 65536:
+        raise ValueError("Die Sequenzdatei ist zu groß (maximal 64 KiB).")
+    try:
+        text = bytes(content).decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Bitte eine UTF-8-Textdatei mit der Sequenz auswählen.") from exc
+    parse_protein_input(text)
+    return text
+
+
+def initial_input(encoded):
+    """Decode optional GENLAB data as JSON. Never evaluate labels as Python."""
+    if not encoded:
+        return "", ""
+    payload = json.loads(base64.b64decode(encoded, validate=True).decode("utf-8"))
+    sequence = parse_protein_input(payload["sequence"])["sequence"]
+    label = payload["label"]
+    if not isinstance(label, str) or not label.strip() or len(label.splitlines()) != 1:
+        raise ValueError("Die übergebene Sequenz benötigt einen einzeiligen Namen.")
+    return sequence, label
 
 
 def pdb_chain_sequence(pdb_text):

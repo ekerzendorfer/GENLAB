@@ -1,24 +1,16 @@
 # GPL · Eine Sequenz vorhersagen und zurück ins GENLAB bringen
 
-**ColabFold-Notebook V0.1.2 · TC5b, GB1 und Ubiquitin · Erprobungsfassung**
+**ColabFold-Notebook V0.1.3 · Eigene Sequenz, TC5b, GB1 oder Ubiquitin**
 
-Vier Schritte: **1 Sequenz wählen → 2 Laufzeit vorbereiten → 3 vorhersagen → 4 ansehen und übernehmen.**
+Für jede Form brauchst du eine Proteinsequenz und einen eigenen Lauf. Eine aus dem GENLAB heruntergeladene Notebook-Kopie enthält bereits die ausgewählte Form. Öffne sie in Colab über **Datei → Notebook hochladen**. Beim direkten Öffnen des allgemeinen Notebooks kannst du FASTA einfügen, eine Datei laden oder ein Beispiel auswählen.
 
-Dieses Notebook untersucht **eine einzelne Peptid-/Proteinkette pro Lauf**. Die TC5b-Ausgangssequenz A (20 Aminosäuren) und die Forschungsvariante W6G (B) sind vorbelegt. W6G ersetzt Tryptophan an Position 6 durch Glycin. Ihre tatsächliche Struktur oder biologische Wirkung wird hier **nicht als bekannt vorausgesetzt**.
+1. **Sequenz übernehmen.** Starte Zelle 1 über das Dreieck links. Prüfe bei einer vorbereiteten Kopie die angezeigte Sequenz. Sonst füge unter **Eigene Sequenz** das kopierte FASTA ein oder wähle **FASTA laden**. Auch Einbuchstabencode ist möglich. Der Name aus der FASTA-Kopfzeile wird übernommen. **Sequenz prüfen** zeigt Namen, Länge und Buchstabenfolge. Vergleiche sie mit Form A oder B im GENLAB.
+2. **Laufzeit vorbereiten.** Wähle in Colab unter **Laufzeit → Laufzeittyp ändern** eine angebotene NVIDIA-GPU, beispielsweise T4. Ein Laufzeitwechsel leert die Sitzung. Starte danach bei Bedarf wieder mit Zelle 1 und übernimm die Sequenz erneut. Führe Zelle 2 aus und warte auf **Bereit**. Bei einer fehlenden GPU kannst du dieselbe Notebook- oder FASTA-Datei später wieder öffnen.
+3. **Modell berechnen.** Starte Zelle 3. Im Standardmodus sendet sie die Proteinsequenz an den öffentlichen MMseqs2-Dienst zur Suche verwandter Sequenzen. Wähle für den Vergleich von A und B dieselbe Methode.
+4. **Ergebnis sichern.** Starte Zelle 4 und wähle **GPL-Ergebnis herunterladen**. Die `.gpl.json` enthält Modell, Sequenz, Vertrauenswerte und Herkunft. Lade sie im GENLAB bei der entsprechenden Form (A oder B). Alternativ kannst du das Rang-1-Modell als PDB sichern.
 
-**Für GB1 und Ubiquitin** sind die Aminosäurefolgen der jeweiligen experimentellen Referenz hinterlegt. Wähle zuerst **GB1 · 1PGA · A (56 AS)**. Sichere nach der Berechnung die GPL-Datei. Wähle dann im selben Auswahlfeld **Ubiquitin · 1UBQ · A (76 AS)** und führe nur die Zellen 3 und 4 erneut aus. So erhältst du für jedes Protein ein eigenes Ausgangsmodell.
+**Zweiter Lauf in derselben GPU-Sitzung.** Sichere zuerst das A-Ergebnis. Wechsle im bereits geöffneten Eingabefeld auf das FASTA von B (Einfügen oder **FASTA laden**), drücke **Sequenz prüfen** und kontrolliere Namen und Länge. Führe jetzt nur Zellen 3 und 4 erneut aus. Wenn du stattdessen eine zweite Notebook-Datei öffnest, kann Colab eine eigene Laufzeit zuweisen.
 
-## So beginnst du
+**Vorgefertigte Beispiele.** Im Auswahlfeld findest du TC5b (A), W6G (B), GB1 und Ubiquitin. W6G ersetzt Tryptophan an Position 6 durch Glycin. GB1 und Ubiquitin entsprechen den Sequenzen von 1PGA bzw. 1UBQ, jeweils Kette A. Für den Unterricht stehen geprüfte Ergebnisse auch im GENLAB bereit.
 
-1. Falls Colab fragt, mit dem eigenen Google-Konto anmelden. Unter **Laufzeit → Laufzeittyp ändern → Hardwarebeschleuniger** eine **T4 GPU** oder eine andere angebotene NVIDIA-GPU wählen und **Speichern**. Nach einem Wechsel der Laufzeit **Zelle 1 und Zelle 2 erneut ausführen**. Warte in Zelle 2 auf **„Bereit“**, bevor du die Berechnung startest.
-2. Die vier nummerierten Codezellen nacheinander mit dem Dreieck links ausführen. In Schritt 1 die Sequenz auswählen oder eine eigene Proteinsequenz bzw. ein FASTA mit genau einem Eintrag einfügen.
-3. **Schritt 3 startet die eigentliche Berechnung.** Dabei wird die Sequenz im Standardmodus an den öffentlichen MMseqs2-Dienst zur Suche verwandter Sequenzen übermittelt. Verwende hier Unterrichts- oder andere öffentlich verwendbare Sequenzen.
-4. In Schritt 4 **„GPL-Ergebnis herunterladen“** wählen. Es entsteht **eine `.gpl.json`-Datei, kein ZIP**. Sie enthält das ausgewählte Modell, seine Sequenz, Vertrauenswerte und Herkunft. Alternativ lässt sich derselbe Ergebnistext kopieren.
-
-**Für den Vergleich A/B:** Zuerst A berechnen und sichern, anschließend im bereits angezeigten Dropdown **TC5b · W6G B** wählen und **Schritt 3 und 4 erneut** ausführen. Die Sequenz wird beim Auswählen geprüft. **Zelle 1 dabei nicht erneut starten:** Sie setzt die Auswahl wieder auf A zurück. Schritt 2 ist in derselben Laufzeit nur einmal nötig. Für beide Läufe dieselbe Suchmethode verwenden.
-
-**Wenn Zelle 2 „nvidia-smi fehlt“ meldet:** Die aktuelle Sitzung stellt das NVIDIA-Abfrageprogramm nicht bereit; häufig ist noch eine CPU-Laufzeit verbunden. Prüfe die Hardwarewahl wie oben. Die Installation und Faltung haben zu diesem Zeitpunkt noch nicht begonnen. Eine eingetragene GPU-Voreinstellung im Notebook garantiert keine tatsächlich zugeteilte GPU.
-
-**Was das Ergebnis bedeutet:** ColabFold sagt eine mögliche räumliche Struktur voraus; es simuliert nicht den zeitlichen Faltungsweg. Ausgegeben wird das unter den berechneten Modellen **nach mittlerem pLDDT am höchsten bewertete Modell**. pLDDT beschreibt das lokale Modellvertrauen. Es ist kein Messwert für Stabilität oder biologische Funktion. Ähnliche Modelle vor/nach einer Mutation schließen eine biologische Wirkung nicht aus.
-
-Diese Erprobungsfassung wurde auf Notebook-Struktur, die gepinnte ColabFold-Schnittstelle und die Validierung/Exportlogik geprüft. Für TC5b und W6G liegen Autorenläufe aus V0.1.1 vor. Die beiden neuen Beispiele sind zur Berechnung vorbereitet. Colab-GPU und der Suchdienst können zeitweise nicht verfügbar sein; vorbereitete Unterrichtsmodelle bleiben deshalb ein eigener, notwendiger Bestandteil des Lernwegs.
+**Wie lese ich Rang 1?** ColabFold liefert für eine Einzelkette mehrere Strukturvorschläge. Rang 1 hat in diesem Lauf den höchsten mittleren pLDDT. pLDDT beschreibt das lokale Modellvertrauen. Für Aussagen über Faltung in Lösung, Stabilität oder biologische Funktion braucht es zusätzliche experimentelle Befunde. Gerade kurze Peptide können mehrere räumliche Formen annehmen.

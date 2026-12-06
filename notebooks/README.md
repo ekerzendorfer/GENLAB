@@ -1,4 +1,10 @@
-# GPL-ColabFold V0.1.2
+# GPL-ColabFold V0.1.3
+
+**Freier Durchlauf für eine eigene Proteinkette.** Öffne das [Notebook V0.1.3](GPL_ColabFold_V0_1_3.ipynb) oder lade im GENLAB die für Form A oder B ausgefüllte Notebook-Kopie herunter und öffne sie in Colab über **Datei → Notebook hochladen**. In der allgemeinen Version startet Zelle 1 mit **Eigene Sequenz**. Füge einzelne FASTA oder Einbuchstabencode ein oder wähle **FASTA laden**. **Sequenz prüfen** zeigt Name, Länge und die vollständige Sequenz. Eine FASTA-Kopfzeile liefert automatisch den Namen, sofern das Namensfeld leer ist. Die Arbeitsgrenze beträgt 500 Aminosäuren.
+
+Nach der Eingabe die Zellen 2 bis 4 ausführen und **GPL-Ergebnis herunterladen** wählen. Für B erst das A-Ergebnis sichern, dann im bereits angezeigten Eingabefeld B einfügen oder laden, erneut prüfen und die Zellen 3 und 4 in derselben GPU-Sitzung wiederholen. A und B jeweils dem passenden GENLAB-Feld zuordnen.
+
+## Vorversion V0.1.2
 
 [Notebook V0.1.2 öffnen](GPL_ColabFold_V0_1_2.ipynb). Neben TC5b und W6G stehen die Ausgangsformen GB1 (1PGA, Kette A, 56 AS) und Ubiquitin (1UBQ, Kette A, 76 AS) zur Auswahl. Je Beispiel die GPL-Ergebnisdatei in Zelle 4 sichern. In derselben GPU-Sitzung für das nächste Beispiel die Auswahl wechseln und Zellen 3 und 4 erneut ausführen.
 
@@ -18,7 +24,7 @@ Fehlerkette für diesen erwartbaren Fall und löscht vor jeder Prüfung einen
 eventuell alten Bereitschaftsstatus. Die Berechnungseinstellungen bleiben
 unverändert. [V0.1](GPL_ColabFold_V0_1.ipynb) bleibt als Original erhalten.
 
-## Bedienung für den ersten Durchlauf
+## Bedienung für den ersten Durchlauf mit V0.1.1 oder V0.1.2
 
 1. Das Notebook in Google Colab öffnen. Falls erforderlich, mit dem eigenen
    Google-Konto anmelden. Unter **Laufzeit → Laufzeittyp ändern → Hardwarebeschleuniger**

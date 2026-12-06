@@ -1,0 +1,133 @@
+<section id="wf" class="card" hidden aria-labelledby="wfTitle">
+  <div class="wf-heading">
+    <div>
+      <h2 id="wfTitle" tabindex="-1">Eigene Sequenz falten und vergleichen</h2>
+      <p>Beginne mit einem Peptid oder Protein deiner Wahl. Für die Ausgangsform A brauchst du einen Fold-Lauf, für eine veränderte Form B einen zweiten.</p>
+    </div>
+    <details class="wf-pause">
+      <summary>Pause &amp; Fortsetzen</summary>
+      <p>Speichere deinen Arbeitsstand vor einer Pause als Datei. Du kannst sie beim nächsten Besuch wieder öffnen. Lade das Ergebnis jedes fertigen Fold-Laufs zusätzlich in Colab herunter.</p>
+      <button id="wfSave" class="btn-secondary" type="button">Arbeitsstand speichern</button>
+      <label class="wf-file">Gespeicherten Arbeitsstand öffnen
+        <input id="wfResume" type="file" accept=".json,application/json">
+      </label>
+    </details>
+  </div>
+  <nav class="wf-nav" aria-label="Schritte des freien Durchlaufs">
+    <button type="button" data-wf-step="1" aria-current="step">1 · Sequenz wählen</button>
+    <button type="button" data-wf-step="2">2 · Ausgangsform falten</button>
+    <button type="button" data-wf-step="3">3 · Struktur untersuchen</button>
+    <button type="button" data-wf-step="4">4 · Variante vergleichen</button>
+  </nav>
+  <p id="wfProgress" class="hint" aria-live="polite"></p>
+  <p id="wfNotice" class="message" role="status" aria-atomic="true"></p>
+
+  <section id="wfStep1" class="wf-step" aria-labelledby="wfHead1">
+    <h3 id="wfHead1">Welche Sequenz möchtest du untersuchen?</h3>
+    <p>Wähle für eine eigene Basenfolge DNA oder mRNA. Du kannst Basen tippen oder in der Codonliste die Codons anklicken. Hast du bereits eine Aminosäurefolge, wähle den Eingabetyp „Protein“ und füge Einbuchstabencode oder Protein-FASTA ein.</p>
+    <label class="wf-file">Protein-FASTA aus einer Datei laden
+      <input id="wfSeqFile" type="file" accept=".fasta,.fa,.faa,.txt,text/plain">
+    </label>
+    <div id="wfEntry"></div>
+    <details id="wfVisual">
+      <summary>RNA und Peptid in der Vorschau untersuchen</summary>
+      <div id="wfPreview"></div>
+    </details>
+    <div class="btn-group">
+      <button id="wfSetA" class="btn-example" type="button">Als Ausgangsform A übernehmen</button>
+    </div>
+  </section>
+
+  <section id="wfStep2" class="wf-step" aria-labelledby="wfHead2" hidden>
+    <h3 id="wfHead2">Wie sieht das Modell deiner Ausgangsform aus?</h3>
+    <div id="wfDockA">
+      <div id="wfFold">
+        <h4 id="wfFoldName"></h4>
+        <p>Vergleiche die Sequenz hier mit der Anzeige in der ersten Notebook-Zelle.</p>
+        <label for="wfFasta">Proteinsequenz für diesen Lauf (FASTA)</label>
+        <textarea id="wfFasta" class="synced-fasta" rows="3" readonly></textarea>
+        <ol class="wf-instructions">
+          <li>
+            <strong>Notebook mit dieser Sequenz herunterladen.</strong>
+            <p>Die heruntergeladene Notebook-Datei (<code>.ipynb</code>) enthält bereits die oben angezeigte Sequenz.</p>
+            <button type="button" id="wfPrefilled" class="btn-example">Notebook mit Sequenz herunterladen</button>
+          </li>
+          <li>
+            <strong>Notebook in Colab öffnen und ausführen.</strong>
+            <p>Öffne Colab. Wähle im Menü „Datei“ den Eintrag „Notebook hochladen“ (oder „Notebook öffnen“ und dann „Hochladen“). Wähle die gerade gespeicherte <code>.ipynb</code>-Datei. Stelle vor dem Start über „Laufzeit“ → „Laufzeittyp ändern“ eine GPU ein, etwa eine T4, falls angeboten. In Zelle 1 siehst du nach dem Start deine Sequenz. Prüfe sie und führe dann die Zellen 2 bis 4 der Reihe nach aus. Warte jeweils, bis die Zelle fertig ist.</p>
+            <a id="wfColab" href="__FOLD_NOTEBOOK_URL__" class="btn-link btn-secondary" target="_blank" rel="noopener noreferrer">Colab öffnen ↗</a>
+            <details>
+              <summary>Ich habe das GPL-Fold-Notebook schon offen</summary>
+              <p>Kopiere das FASTA oder lade es als Datei herunter. Wähle im GPL-Notebook in Zelle 1 „Eigene Sequenz“ und füge es ein oder lade die FASTA-Datei. Nutze für A und B dieselbe Methode. Ist Zelle 2 in dieser Laufzeit bereits erfolgreich durchgelaufen, starte nach dem Prüfen der B-Sequenz nur die Zellen 3 und 4 erneut.</p>
+              <div class="btn-group">
+                <button type="button" id="wfCopy" class="btn-secondary">FASTA kopieren</button>
+                <button type="button" id="wfDownload" class="btn-secondary">FASTA herunterladen</button>
+              </div>
+            </details>
+          </li>
+          <li>
+            <strong>Das fertige Modell zurück ins GEN-LAB holen.</strong>
+            <p>Wähle am Ende von Zelle 4 „GPL-Ergebnis herunterladen“. Öffne hier die Datei mit der Endung <code>.gpl.json</code>. Sie enthält das Rang-1-Modell, seine Sequenz und die Angaben zum Fold-Lauf.</p>
+            <label class="wf-file">GPL-Ergebnis für die angezeigte Form öffnen
+              <input id="wfResult" type="file" accept=".gpl.json,.json,application/json">
+            </label>
+          </li>
+        </ol>
+      </div>
+    </div>
+    <div class="btn-group"><button type="button" data-wf-go="3" class="btn-secondary">Zur Strukturansicht →</button></div>
+  </section>
+
+  <section id="wfStep3" class="wf-step" aria-labelledby="wfHead3" hidden>
+    <h3 id="wfHead3">Was zeigt dein Strukturmodell?</h3>
+    <div class="wf-structure">
+      <div class="wf-choices">
+        <label for="wfWhich">Struktur oder Vergleich wählen</label>
+        <select id="wfWhich"></select>
+        <p class="hint">Beginne mit dem Cartoon, um den Verlauf der Kette zu verfolgen. Wechsle zu Stäbchen oder Kugel-Stab, um einzelne Atome und Bindungen zu sehen.</p>
+        <details id="wfRef">
+          <summary>Experimentelle Struktur zum Vergleich hinzufügen</summary>
+          <p>Hast du eine passende Messung aus der Protein Data Bank? Lade den Eintrag mit seinem vierstelligen PDB-Code oder öffne eine experimentelle PDB-Datei.</p>
+          <div class="wf-inline">
+            <label>PDB-Code
+              <input id="wfCode" type="text" maxlength="4" placeholder="z. B. 1L2Y" autocapitalize="characters" spellcheck="false">
+            </label>
+            <button id="wfFetch" type="button" class="btn-secondary">PDB abrufen</button>
+          </div>
+          <label class="wf-file">Experimentelle PDB-Datei öffnen
+            <input id="wfPdb" type="file" accept=".pdb,.ent">
+          </label>
+          <p id="wfRefInfo" class="hint" role="status"></p>
+          <div id="wfRefChoice" hidden>
+            <label>Kette im Experiment <select id="wfChain"></select></label>
+            <label>Diese Kette gehört zu
+              <select id="wfRefSlot"><option value="A">Ausgangsform A</option><option value="B">Variante B</option></select>
+            </label>
+            <button id="wfUseRef" type="button" class="btn-example">Experimentelle Kette übernehmen</button>
+          </div>
+        </details>
+        <p id="wfMapHint" class="hint" role="status"></p>
+        <p class="hint">Bei einer Überlagerung beschreibt der RMSD den räumlichen Abstand der zugeordneten Cα-Atome nach dem Ausrichten. Achte beim Vergleich auch auf die Zahl der Atompaare.</p>
+        <div class="btn-group"><button id="wfGoB" type="button" class="btn-secondary">Variante B anlegen →</button></div>
+      </div>
+      <div class="wf-view">__FREE_VIEWER__</div>
+    </div>
+  </section>
+
+  <section id="wfStep4" class="wf-step" aria-labelledby="wfHead4" hidden>
+    <h3 id="wfHead4">Was ändert sich bei einer Variante?</h3>
+    <p>Leite B mit einer einzelnen Änderung von A ab. Mit einer Proteinsequenz kannst du eine Aminosäure austauschen, einfügen oder entfernen. Wenn A aus DNA oder mRNA stammt, kannst du auch eine Base verändern und die Übersetzung vergleichen.</p>
+    <p class="hint">Zähle ab 1. Beim Einfügen steht der neue Buchstabe vor der gewählten Position. Um ihn ans Ende zu setzen, gib die Länge der Folge plus 1 ein.</p>
+    <p id="wfEditSource" class="sequence-readout"></p>
+    <div class="wf-editor">
+      <label>Änderung an <select id="wfLevel"><option value="protein">Aminosäurefolge</option><option value="base">Basenfolge</option></select></label>
+      <label>Änderung <select id="wfOp"><option value="replace">Austauschen</option><option value="insert">Einfügen</option><option value="delete">Entfernen</option></select></label>
+      <label>Position (ab 1) <input id="wfPos" type="number" min="1" value="1" step="1"></label>
+      <label>Neuer Buchstabe <input id="wfLetter" type="text" maxlength="1" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+      <button id="wfSetB" class="btn-example" type="button">Variante B übernehmen</button>
+    </div>
+    <p id="wfBInfo" class="message" role="status"></p>
+    <div id="wfDockB"></div>
+    <div class="btn-group"><button type="button" data-wf-go="3" class="btn-secondary">Zur Strukturansicht und zum Vergleich →</button></div>
+  </section>
+</section>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freier Durchlauf · Autorenabnahme GEN-LAB V0.2a.6</title>
+  <style>
+    *{box-sizing:border-box}body{max-width:49rem;margin:0 auto;padding:clamp(16px,4vw,36px);font:1rem/1.6 system-ui,sans-serif;color:#243845}a{color:#145c63;text-underline-offset:.16em}h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:.4em 0}h2{font-size:1.13rem;margin:1.5em 0 .4em}p{margin:.5em 0}li{margin:.4em 0}code{overflow-wrap:anywhere}ul{padding-left:1.5em}.samples{background:#edf5f4;border-left:4px solid #19756d;padding:.7em 1em;margin:1em 0}.start{display:inline-block;background:#17675e;color:white;font-weight:600;text-decoration:none;padding:.55em .9em;border-radius:.32em}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Autorenabnahme · freier Durchlauf</h1>
+    <p>GEN-LAB V0.2a.6. Spiele den freien Durchlauf einmal mit TC5b durch. Mit den bereits berechneten Modellen kannst du alle Schritte außer der GPU-Berechnung direkt prüfen. Der freiwillige Colab-Test prüft die tatsächliche Dateirückgabe.</p>
+    <p><a class="start" href="index.html?mode=workflow" target="_blank" rel="noopener">Freien Durchlauf öffnen ↗</a></p>
+    <div class="samples">
+      <strong>Prüfdateien für diesen Durchlauf herunterladen</strong>
+      <ul>
+        <li><a href="../../data/tc5b/TC5b.fasta" download>Sequenz A · TC5b.fasta</a></li>
+        <li><a href="../../data/tc5b/fold/TC5b_A.gpl.json" download>Berechnete Ausgangsform · TC5b_A.gpl.json</a></li>
+        <li><a href="../../data/tc5b/fold/TC5b_W6G_B.gpl.json" download>Berechnete Variante · TC5b_W6G_B.gpl.json</a></li>
+        <li><a href="../../data/tc5b/1L2Y_original.pdb" download>Experimentelle Referenz · 1L2Y_original.pdb</a></li>
+      </ul>
+    </div>
+
+    <h2>1 · Eine eigene Sequenz übernehmen</h2>
+    <p>Öffne unter „Protein-FASTA aus einer Datei laden“ die Datei <b>TC5b.fasta</b>. Die Proteinfolge lautet <code>NLYIQWLKDGGPSSGRPPPS</code> (20 Aminosäuren). Wähle „Als Ausgangsform A übernehmen“. In Schritt 2 muss dieselbe Folge im schreibgeschützten FASTA-Feld stehen.</p>
+
+    <h2>2 · Notebook übergeben und Fold A zurückholen</h2>
+    <p>Wähle „Notebook mit Sequenz herunterladen“, dann „Colab öffnen“. Lade dort über das Menü „Datei“ die gespeicherte <code>.ipynb</code>-Datei. Wähle über „Laufzeit“ → „Laufzeittyp ändern“ eine GPU (etwa T4). Führe Zelle 1 aus. Im Feld „Sequenz“ muss dieselbe TC5b-Folge stehen.</p>
+    <p><b>Für den kurzen Durchlauf</b> wechsle jetzt zum GEN-LAB zurück. Versuche im Feld „GPL-Ergebnis für die angezeigte Form öffnen“ zunächst die Datei <b>TC5b_W6G_B.gpl.json</b> zu laden. Eine Meldung weist auf die abweichende Sequenz hin. Lade anschließend <b>TC5b_A.gpl.json</b> und gehe zur Strukturansicht.</p>
+    <p><b>Für einen vollständigen Live-Test</b> führe in Colab auch die Zellen 2 bis 4 aus. Wähle „GPL-Ergebnis herunterladen“ und öffne diese Datei im GEN-LAB. Die Zahlen in den folgenden Schritten beziehen sich auf die bereitgestellten Prüfdateien.</p>
+
+    <h2>3 · Struktur untersuchen und das Experiment hinzufügen</h2>
+    <p>Wähle in Schritt 3 das einzelne KI-Modell A und schalte zwischen „Cartoon“, „Stäbchen“ und „Kugel-Stab“ um. Die Struktur soll sich drehen, zoomen und wieder einpassen lassen. Ist auf dem Gerät keine 3D-Anzeige möglich, zeigt die Ersatzansicht das Cα-Rückgrat aus drei wählbaren Richtungen.</p>
+    <p>Klappe „Experimentelle Struktur zum Vergleich hinzufügen“ auf. Rufe <b>1L2Y</b> ab oder öffne <b>1L2Y_original.pdb</b>. Wähle Kette <b>A</b>, ordne sie der Ausgangsform <b>A</b> zu und übernimm sie. Wähle die Überlagerung von A mit dem Experiment. Bei den Prüfdateien werden für das erste NMR-Modell <b>20 Cα-Paare und rund 0,692 Å RMSD</b> angezeigt.</p>
+
+    <h2>4 · Eine Variante erzeugen und vergleichen</h2>
+    <p>Öffne „Variante B anlegen“. Wähle „Aminosäurefolge“, „Austauschen“, Position <b>6</b> und als neuen Buchstaben <b>G</b>. Übernimm die Variante. Im FASTA steht jetzt <code>NLYIQGLKDGGPSSGRPPPS</code>. Lade für B die Datei <b>TC5b_W6G_B.gpl.json</b>. Wechsle zur Strukturansicht und wähle die Überlagerung A/B. Beide Modelle sollen erscheinen. Mit den Prüfdateien ergibt sich für <b>20 Cα-Paare ein RMSD von rund 3,102 Å</b>. Du kannst wieder zur experimentellen Struktur wechseln.</p>
+
+    <h2>5 · Nach einer Pause weiterarbeiten</h2>
+    <p>Öffne „Pause &amp; Fortsetzen“ und wähle „Arbeitsstand speichern“. Öffne den freien Durchlauf über den Startlink oben erneut in einem frischen Tab. Lade unter „Gespeicherten Arbeitsstand öffnen“ die soeben gespeicherte Datei. Wähle in der Strukturansicht erst A/B und dann A/Experiment. Beide Vergleiche sollen ohne erneuten Fold-Lauf wieder erreichbar sein.</p>
+
+    <h2>6 · Eine selbst gebaute Kette verändern</h2>
+    <p>Starte in einem neuen Tab. Wähle „Codierende DNA“ und „Fragment“. Klicke in der Codonliste nacheinander <b>GCT</b>, <b>GGT</b> und <b>CCT</b> an. Erwartet wird <b>Ala–Gly–Pro (AGP)</b>. Übernimm die Ausgangsform. Öffne Schritt 4 und tausche an Position 1 auf Basenebene das G gegen A aus. Die übersetzte Variante beginnt nun mit Thr (<b>TGP</b>). Probiere auf Aminosäureebene auch das Entfernen der zweiten Position. Dadurch entsteht aus A die zweigliedrige Kette <b>AP</b>. Zum Prüfen dieser Sequenzen brauchst du keinen Fold-Lauf.</p>
+  </main>
+</body>
+</html>

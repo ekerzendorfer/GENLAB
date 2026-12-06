@@ -19,12 +19,18 @@ examples = {
         "Ubiquitin · Ausgangsform · 1UBQ Kette A",
     ),
 }
-case_choice = widgets.Dropdown(options=list(examples) + ["Eigene Sequenz"],
-                               description="Beispiel:", layout=widgets.Layout(width="100%"))
-sequence_input = widgets.Textarea(value=TC5B_A, description="Sequenz:",
-                                 placeholder="Einbuchstabencode oder >FASTA-Name und Sequenz",
-                                 layout=widgets.Layout(width="100%", height="105px"))
-label_input = widgets.Text(value="TC5b Ausgangsform A", description="Name:",
+# Filled by the GENLAB download. Only the base64 data literal varies between copies.
+GPL_TRANSFER_B64 = ""
+initial_sequence, initial_label = initial_input(GPL_TRANSFER_B64)
+custom_case = "Eigene Sequenz"
+case_choice = widgets.Dropdown(options=[custom_case, *examples],
+                               description="Auswahl:", layout=widgets.Layout(width="100%"))
+sequence_input = widgets.Textarea(value=initial_sequence, description="Sequenz:",
+                                  placeholder="Einbuchstabencode oder >FASTA-Name und Sequenz",
+                                  layout=widgets.Layout(width="100%", height="105px"))
+upload_input = widgets.FileUpload(accept=".fa,.faa,.fasta,.txt", multiple=False, description="FASTA laden")
+label_input = widgets.Text(value=initial_label, description="Name:",
+                           placeholder="Optional · sonst gilt der Name aus der FASTA-Kopfzeile",
                            layout=widgets.Layout(width="100%"))
 msa_choice = widgets.Dropdown(options=[
     ("Standard: verwandte Sequenzen suchen (MMseqs2)", "mmseqs2_uniref_env"),
@@ -67,30 +73,64 @@ def invalidate_input(change):
     with gpl_export_output:
         clear_output(wait=True)
         print("Eingabe oder Methode geändert. Für ein neues Ergebnis Schritt 3 und 4 erneut ausführen.")
-    if not _changing_example:
-        if change.get("owner") is sequence_input:
-            case_choice.value = "Eigene Sequenz"
-            if label_input.value in [entry[1] for entry in examples.values()]:
-                label_input.value = "Eigene Sequenz"
-        with input_status:
-            clear_output(wait=True)
-            print("Eingabe geändert – bitte mit „Sequenz prüfen“ kontrollieren.")
+    if _changing_example:
+        return
+    if change["owner"] is sequence_input:
+        pasted_header = change["new"].lstrip().startswith(">")
+        if case_choice.value != custom_case or pasted_header or label_input.value == initial_label:
+            # A pasted FASTA supplies its own name, including when switching from A to B.
+            set_case(custom_case, change["new"], "")
+    with input_status:
+        clear_output(wait=True)
+        print("Eingabe geändert – bitte mit „Sequenz prüfen“ kontrollieren.")
+
+
+def set_case(choice, text, label):
+    global _changing_example, gpl_current_result
+    gpl_current_result = None
+    _changing_example = True
+    try:
+        case_choice.value = choice
+        sequence_input.value = text
+        label_input.value = label
+    finally:
+        _changing_example = False
 
 
 def choose_example(change):
-    global _changing_example
-    if change["new"] in examples:
-        _changing_example = True
-        sequence_input.value, label_input.value = examples[change["new"]]
-        _changing_example = False
+    if _changing_example:
+        return
+    choice = change["new"]
+    text, label = examples.get(choice, ("", ""))
+    set_case(choice, text, label)
+    check_input()
+
+
+def load_upload(change):
+    if not change["new"]:
+        return
+    try:
+        text = read_sequence_upload(change["new"])
+    except ValueError as exc:
+        set_case(custom_case, "", "")
+        with input_status:
+            clear_output(wait=True)
+            print("Datei nicht übernommen:", exc)
+    else:
+        set_case(custom_case, text, "")
         check_input()
 
 
+upload_input.observe(load_upload, names="value")
 case_choice.observe(choose_example, names="value")
 for control in (sequence_input, label_input, msa_choice):
     control.observe(invalidate_input, names="value")
 check_button.on_click(check_input)
 display(HTML("<p><b>Protein-Eingang:</b> Einbuchstabencode oder ein Protein-FASTA. "
              "DNA/RNA bitte zuvor im GENLAB übersetzen. Die Arbeitsgrenze dieses Notebooks beträgt 500 Aminosäuren.</p>"))
-display(widgets.VBox([case_choice, sequence_input, label_input, msa_choice, check_button, input_status]))
-check_input()
+display(widgets.VBox([case_choice, sequence_input, upload_input, label_input, msa_choice, check_button, input_status]))
+if initial_sequence:
+    check_input()
+else:
+    with input_status:
+        print("Füge deine Sequenz ein, lade eine FASTA-Datei oder wähle ein Beispiel. Drücke dann „Sequenz prüfen“.")
