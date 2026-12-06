@@ -1,0 +1,18 @@
+#modelSection {container-type:inline-size}
+.model-workspace {display:grid;gap:14px;align-items:start}
+.model-controls,.model-display {min-width:0}
+.model-controls .settings label {min-width:0}
+.model-display .model-view {margin:0 0 8px;width:min(100%,76vh);margin-inline:auto;height:auto;aspect-ratio:1}
+@container (min-width:720px) {
+  .model-workspace {grid-template-columns:minmax(265px, 2fr) minmax(0, 3fr)}
+}
+.tc-fallback {display:flex;flex-direction:column}
+.tc-fallback svg {flex:1;min-height:110px;max-height:none}
+#tc5bGuide .tc-station {margin-bottom:0}
+.tc-steps a[aria-current="step"] {font-weight:700;text-decoration-thickness:3px}
+.tc-guided #sidebar,.tc-guided .research-nav,.tc-guided #main > :not(.tc-visible) {display:none}
+.tc-guided #main {width:100%}
+.tc-progress {display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tc-progress a {text-underline-offset:3px}
+.tc-guide-exit {margin:4px 0}
+#modelMetadata {margin-top:8px}
