@@ -1,15 +1,26 @@
-# GPL-ColabFold V0.1 – Erprobungsfassung
+# GPL-ColabFold V0.1.1 – Erprobungsfassung
 
-Das [Notebook GPL_ColabFold_V0_1.ipynb](GPL_ColabFold_V0_1.ipynb) berechnet eine
+Das [Notebook GPL_ColabFold_V0_1_1.ipynb](GPL_ColabFold_V0_1_1.ipynb) berechnet eine
 einzelne Peptid-/Proteinkette und gibt das nach mittlerem pLDDT am höchsten
 bewertete Modell als **eine GPL-Ergebnisdatei** zurück. Ein ZIP-Archiv ist dafür
 nicht erforderlich. Ein vollständiger GPU-Lauf ist **noch nicht als bestanden
 dokumentiert**. Diese Fassung ist zur ersten Autoren-Erprobung vorbereitet.
 
+## Kleine Korrektur V0.1.1
+
+Die Rückmeldung aus der ersten Erprobung betrifft ein fehlendes `nvidia-smi`
+in Zelle 2. Die Vorbereitung stoppt dann vor Installation und Berechnung.
+V0.1.1 ergänzt die genaue GPU-Auswahl und die Wiederholungsfolge, verkürzt die
+Fehlerkette für diesen erwartbaren Fall und löscht vor jeder Prüfung einen
+eventuell alten Bereitschaftsstatus. Die Berechnungseinstellungen bleiben
+unverändert. [V0.1](GPL_ColabFold_V0_1.ipynb) bleibt als Original erhalten.
+
 ## Bedienung für den ersten Durchlauf
 
 1. Das Notebook in Google Colab öffnen. Falls erforderlich, mit dem eigenen
-   Google-Konto anmelden. Unter **Laufzeit → Laufzeittyp ändern** eine **GPU** wählen.
+   Google-Konto anmelden. Unter **Laufzeit → Laufzeittyp ändern → Hardwarebeschleuniger**
+   eine **T4 GPU** oder eine andere angebotene NVIDIA-GPU wählen und speichern.
+   Nach dem Wechsel die Zellen **1 und 2 erneut** ausführen.
 2. Bei **1 · Sequenz auswählen oder einfügen** das Dreieck links drücken.
    Die Auswahl bleibt auf **TC5b · Ausgangsform A**. Erwartet werden **20 AS** und
    `NLYIQWLKDGGPSSGRPPPS`. **Sequenz prüfen** zeigt diese Angaben erneut.
@@ -33,6 +44,7 @@ dokumentiert**. Diese Fassung ist zur ersten Autoren-Erprobung vorbereitet.
    werden `NLYIQGLKDGGPSSGRPPPS`, weiterhin 20 AS, genau eine Änderung **W6G**.
    Das vorherige A-Ergebnis zuerst sichern. **Schritt 3 und 4 erneut** ausführen;
    Schritt 2 ist in derselben Laufzeit nicht nochmals erforderlich.
+   **Zelle 1 dabei nicht erneut starten:** Sie würde die Auswahl wieder auf A setzen.
 
 Die Eingabe akzeptiert auch Protein-Einbuchstabencode und FASTA mit genau einem
 Eintrag. DNA/RNA wird zuvor im GENLAB übersetzt. Die Notebook-Arbeitsgrenze beträgt
@@ -117,7 +129,7 @@ Der GENLAB-Import muss Sequenz und Daten erneut validieren.
 
 ## Ausgeführte Prüfungen und offene Abnahme
 
-Am 6. Dezember 2026 bestanden **acht Offline-Testgruppen**, direkt gegen den
+Für V0.1.1 bestanden **zehn Offline-Testgruppen**, direkt gegen den
 im Notebook eingebetteten Logikkern:
 
 1. Notebook-Struktur, Python-Syntax, vier Codezellen, leere Ausgaben und identischer Neubau.
@@ -128,6 +140,10 @@ im Notebook eingebetteten Logikkern:
 6. Ablehnung falscher pLDDT-/PAE-Werte, Längen und nichtendlicher Zahlen.
 7. Auswahl genau des zurückgegebenen abgeschlossenen Rang-1-Modells.
 8. Gepinnte Einzelketten-Berechnung ohne ZIP und ohne Ergebniswiederverwendung.
+9. Fehlendes GPU-Abfrageprogramm: verständliche Meldung, gelöschter alter
+   Bereitschaftsstatus, keine Installation und weiterhin gesperrte Vorhersage.
+10. Fehlgeschlagene, leere oder abgebrochene GPU-Abfrage gibt keinen alten
+    Bereitschaftsstatus wieder frei.
 
 Die Testkoordinaten sind ausdrücklich synthetische Testdaten und werden nicht als
 wissenschaftliche Beispiele ausgeliefert.

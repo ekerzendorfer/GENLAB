@@ -9,9 +9,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOK = ROOT / "notebooks/GPL_ColabFold_V0_1.ipynb"
+NOTEBOOK = ROOT / "notebooks/GPL_ColabFold_V0_1_1.ipynb"
 nb = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
 source = "".join(nb["cells"][1]["source"])
 pure_source = source.split("# GPL_PURE_BEGIN\n", 1)[1].split("# GPL_PURE_END", 1)[0]
@@ -31,6 +33,41 @@ def fixture_pdb(residues=("ASN", "LEU", "TYR"), chain="A", scores=None):
 
 
 class NotebookTests(unittest.TestCase):
+    def test_missing_gpu_tool_clears_readiness_and_stops_before_installation(self):
+        install = "".join(nb["cells"][2]["source"])
+        session = {"COLABFOLD_REVISION": ns["COLABFOLD_REVISION"],
+                   "GPL_READY_REVISION": ns["COLABFOLD_REVISION"], "gpu_name": "OLD TEST GPU"}
+        with mock.patch("subprocess.run", side_effect=FileNotFoundError("SYNTHETIC TEST: nvidia-smi absent")) as run:
+            with self.assertRaises(RuntimeError) as caught:
+                exec(compile(install, "notebook#install", "exec"), session)
+        self.assertIsNone(session["GPL_READY_REVISION"])
+        self.assertIsNone(session["gpu_name"])
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0][0], "nvidia-smi")
+        self.assertIn("T4 GPU", str(caught.exception))
+        self.assertIn("Zelle 1 und Zelle 2", str(caught.exception))
+        self.assertTrue(caught.exception.__suppress_context__)
+        with self.assertRaisesRegex(RuntimeError, "Schritt 2 erfolgreich"):
+            exec(compile("".join(nb["cells"][3]["source"]), "notebook#predict", "exec"), session)
+
+    def test_failed_or_empty_gpu_probe_cannot_reuse_previous_readiness(self):
+        install = "".join(nb["cells"][2]["source"])
+        for outcome in (subprocess.TimeoutExpired("nvidia-smi", 15),
+                        subprocess.CalledProcessError(1, "nvidia-smi"),
+                        subprocess.CompletedProcess(["nvidia-smi"], 0, stdout="\n", stderr="")):
+            with self.subTest(outcome=type(outcome).__name__):
+                session = {"COLABFOLD_REVISION": ns["COLABFOLD_REVISION"],
+                           "GPL_READY_REVISION": ns["COLABFOLD_REVISION"]}
+                with mock.patch("subprocess.run") as run:
+                    if isinstance(outcome, Exception):
+                        run.side_effect = outcome
+                    else:
+                        run.return_value = outcome
+                    with self.assertRaisesRegex(RuntimeError, "GPU konnte nicht bestätigt"):
+                        exec(compile(install, "notebook#install", "exec"), session)
+                    self.assertEqual(run.call_count, 1)
+                self.assertIsNone(session["GPL_READY_REVISION"])
+
     def test_notebook_is_self_contained_valid_python_without_outputs(self):
         self.assertEqual(nb["nbformat"], 4)
         self.assertEqual(sum(c["cell_type"] == "code" for c in nb["cells"]), 4)

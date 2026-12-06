@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
+NOTEBOOK_NAME = "GPL_ColabFold_V0_1_1.ipynb"
 
 
 def read(name):
@@ -23,7 +24,7 @@ def build():
     pure = "# GPL_PURE_BEGIN\n" + read("core.py") + "# GPL_PURE_END\n"
     return {
         "nbformat": 4, "nbformat_minor": 5,
-        "metadata": {"colab": {"name": "GPL_ColabFold_V0_1.ipynb", "provenance": []},
+        "metadata": {"colab": {"name": NOTEBOOK_NAME, "provenance": []},
                      "kernelspec": {"name": "python3", "display_name": "Python 3"},
                      "language_info": {"name": "python"}, "accelerator": "GPU"},
         "cells": [
@@ -38,6 +39,6 @@ def build():
 
 
 if __name__ == "__main__":
-    target = ROOT / "GPL_ColabFold_V0_1.ipynb"
+    target = ROOT / NOTEBOOK_NAME
     target.write_text(json.dumps(build(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(target)

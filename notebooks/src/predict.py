@@ -53,7 +53,7 @@ results = run(
     pair_mode="unpaired", pairing_strategy="greedy", stop_at_score=100.0,
     zip_results=False, save_all=False, save_recycles=False, max_msa=None,
     use_cluster_profile=True, calc_extra_ptm=False, dpi=120,
-    user_agent="gpl-colabfold-notebook/0.1",
+    user_agent="gpl-colabfold-notebook/0.1.1",
 )
 tag, pdb_path, scores_path = select_rank_one(result_dir, jobname, results)
 completed_at = datetime.now(timezone.utc).isoformat()

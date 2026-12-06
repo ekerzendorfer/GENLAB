@@ -5,7 +5,7 @@ import math
 import re
 from pathlib import Path
 
-GPL_NOTEBOOK_VERSION = "0.1"
+GPL_NOTEBOOK_VERSION = "0.1.1"
 COLABFOLD_REVISION = "eb061aa6706959fdffe15e86d27ca08083d6ed8d"
 COLABFOLD_REPOSITORY = "https://github.com/sokrypton/ColabFold"
 TC5B_A = "NLYIQWLKDGGPSSGRPPPS"

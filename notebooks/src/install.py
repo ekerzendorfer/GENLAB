@@ -3,6 +3,10 @@ import sys
 import subprocess
 import importlib.metadata as metadata
 
+# A repeated preparation must never retain an earlier successful GPU check.
+GPL_READY_REVISION = None
+gpu_name = None
+
 if "COLABFOLD_REVISION" not in globals():
     raise RuntimeError("Bitte zuerst Schritt 1 ausführen.")
 try:
@@ -11,9 +15,20 @@ try:
     gpu_name = gpu_check.stdout.strip()
     if not gpu_name:
         raise RuntimeError("Kein GPU-Name gemeldet.")
+except FileNotFoundError:
+    raise RuntimeError(
+        "GPU-Laufzeit noch nicht eingerichtet: In dieser Sitzung fehlt nvidia-smi, "
+        "das Abfrageprogramm für NVIDIA-GPUs. In Colab: Laufzeit → Laufzeittyp ändern → "
+        "Hardwarebeschleuniger → T4 GPU (oder eine andere angebotene NVIDIA-GPU) → Speichern. "
+        "Danach Zelle 1 und Zelle 2 erneut ausführen. Erst wenn ‚Bereit‘ erscheint, Zelle 3 starten. "
+        "Falls Colab derzeit keine GPU zuteilt, den Fold-Lauf später versuchen. "
+        "Sequenz, RNA-Schema und experimentelle TC5b-Referenz bleiben im GENLAB zugänglich."
+    ) from None
 except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
-    raise RuntimeError("Keine GPU verfügbar. In Colab: Laufzeit → Laufzeittyp ändern → GPU. "
-                       "Wenn keine GPU zugeteilt wird, später erneut versuchen oder das vorbereitete GENLAB-Beispiel verwenden.") from exc
+    raise RuntimeError("Die NVIDIA-GPU konnte nicht bestätigt werden. In Colab: Laufzeit → Laufzeittyp ändern → "
+                       "Hardwarebeschleuniger → T4 GPU (oder eine andere angebotene NVIDIA-GPU) → Speichern. "
+                       "Danach Zelle 1 und Zelle 2 erneut ausführen. Falls bereits eine GPU gewählt ist, "
+                       "die folgende technische Fehlermeldung für die Erprobung aufbewahren.") from exc
 print("Zugewiesene GPU:", gpu_name)
 
 
