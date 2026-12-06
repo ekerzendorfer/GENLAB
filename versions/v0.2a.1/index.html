@@ -259,6 +259,7 @@ button.codon-unit[aria-pressed="true"] { border:2px solid #087f72; background:#e
 .rna-ribose { display:block; position:relative; border:1px solid #4f8582; border-radius:3px 3px 6px 6px; background:#e5f2ee; width:21px; height:18px; font-size:.7rem; }
 .rna-ribose::before { content:""; position:absolute; width:1px; height:5px; background:#4f8582; top:-5px; left:9px; }
 .rna-ribose::after { content:""; position:absolute; width:16px; height:1px; background:#4f8582; top:8px; left:20px; }
+.rna-terminal .rna-ribose::after { display:none; }
 .rna-phosphate { position:absolute; right:-8px; bottom:2px; width:14px; height:14px; border:1px solid #8e9b9e; border-radius:50%; font-size:.55rem; background:white; z-index:1; }
 .rna-residue { display:block; margin-top:8px; font-size:.9rem; font-weight:700; }
 .rna-ends { display:flex; justify-content:space-between; font-weight:700; color:#27655c; font-size:.83rem; }
@@ -371,7 +372,7 @@ button.codon-unit[aria-pressed="true"] { border:2px solid #087f72; background:#e
             </section>
 <section class="card" id="rnaSection" aria-labelledby="rnaHeading">
   <div class="research-heading"><h2 id="rnaHeading">2. RNA lesen · Aminosäuren zuordnen</h2><span class="badge">Regelbasiert · Standardcode</span></div>
-  <p class="hint">RNA schematisch: R = Ribose, P = Phosphat. Drei aufeinanderfolgende Basen bilden ein Codon. Wähle eine Dreiergruppe und vergleiche die zugeordnete Aminosäure.</p>
+  <p class="hint">RNA schematisch: R = Ribose, P = Phosphat. Chemische Endgruppen sind nicht dargestellt. Drei aufeinanderfolgende Basen bilden ein Codon. Wähle eine Dreiergruppe und vergleiche die zugeordnete Aminosäure.</p>
   <div class="rna-ends"><span>RNA · 5′</span><span>3′ · durchgehender Strang</span></div>
   <div id="rnaGrid" class="rna-grid" aria-label="RNA-Codons und zugehörige Aminosäuren"></div>
   <div id="rnaStatus" class="message" role="status">Bitte zuerst eine DNA- oder RNA-Sequenz eingeben.</div>
@@ -1153,6 +1154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $('modeHelp').textContent='Die 20 Standardaminosäuren sind erlaubt. Eine Proteinsequenz enthält keine eindeutig rekonstruierbaren ursprünglichen Codons.';
             $('codonAlphabet').textContent='Codon-Eingabe im DNA-/RNA-Modus verfügbar'; return;
         }
+        $('codonAlphabet').textContent=rna?'Standardcode · mRNA 5′ → 3′':'Standardcode · DNA 5′ → 3′';
         $('inputLabel').textContent = rna ? 'mRNA, 5′ → 3′ (A, C, G, U)' : 'Codierender DNA-Strang, 5′ → 3′ (A, C, G, T)';
         $('dnaInput').placeholder = rna ? 'Zum Beispiel: AUG GCU UAA' : 'Zum Beispiel: ATG GCT TAA';
         $('inputHelp').textContent = 'Leerzeichen und Zeilenumbrüche sind erlaubt. Fehlerhafte Zeichen bleiben sichtbar und werden mit Position gemeldet. Synthetisches Beispiel: ' + (rna ? 'AUG GCU UAA.' : 'ATG GCT TAA.');
@@ -1168,6 +1170,7 @@ document.addEventListener('DOMContentLoaded', () => {
             frame:Number($('readingFrame').value)
         });
         state.result = result;
+        study.selectedCodon=0;
         updateResearch(result);
         if (result.rna) {
             addDetail('Normalisierte Eingabe (5′ → 3′)', result.normalized);
@@ -1501,7 +1504,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const tc5b = JSON.parse($('tc5b-data').textContent);
     const experimentPdb = JSON.parse($('tc5b-pdb').textContent);
     const study = {baseline:null, models:{A:null,B:null}, selectedCodon:0, rnaPage:0,
-      viewer:null, viewerRequested:false, renderRevision:0, libraryPromise:null, lastCurrentSequence:null};
+      viewer:null, viewerRequested:false, renderRevision:0, libraryPromise:null, lastCurrentSequence:null,
+      importRevision:{A:0,B:0}};
     const GROUP_SIZE = 60;
 
     function spanText(className,text) {
@@ -1524,6 +1528,7 @@ document.addEventListener('DOMContentLoaded', () => {
         study.baseline={...state.result,raw:$('dnaInput').value};
         study.models.A=previous?.sequence===study.baseline.sequence?previous:null;
         study.models.B=null;
+        study.importRevision.A++; study.importRevision.B++;
         updateResearch(state.result);
         if(study.viewerRequested) renderModelView();
         message('mutationStatus','Ausgangssequenz A gesichert. Änderungen der Eingabe verändern A nicht.');
@@ -1555,9 +1560,12 @@ document.addEventListener('DOMContentLoaded', () => {
             button.setAttribute('aria-label','Codon '+entry.index+': '+entry.rna+' → '+entry.three+', Basen '+entry.basePosition+' bis '+(entry.basePosition+2));
             const number=document.createElement('small'); number.textContent='Codon '+entry.index+' · Base '+entry.basePosition;
             const triplet=spanText('rna-triplet','');
-            for(const base of entry.rna) {
+            for(const [offset,base] of [...entry.rna].entries()) {
                 const nucleotide=spanText('nucleotide','');
-                nucleotide.append(spanText('rna-base base-'+base.toLowerCase(),base),spanText('rna-ribose','R'),spanText('rna-phosphate','P'));
+                const terminal=entry.basePosition+offset===result.rna.length;
+                if(terminal) nucleotide.classList.add('rna-terminal');
+                nucleotide.append(spanText('rna-base base-'+base.toLowerCase(),base),spanText('rna-ribose','R'));
+                if(!terminal) nucleotide.append(spanText('rna-phosphate','P'));
                 triplet.append(nucleotide);
             }
             button.append(number,triplet,spanText('rna-residue','↓ '+entry.three+(entry.aa==='*'?'':' · '+entry.index)));
@@ -1620,8 +1628,21 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateResearch(result) {
         const sequence=result?.ok?result.sequence:null;
         const changed=sequence!==study.lastCurrentSequence;
+        if(changed) study.importRevision.B++;
         if(study.models.B && study.models.B.sequence!==sequence) study.models.B=null;
         study.lastCurrentSequence=sequence;
+        let caseNotice='Du kannst mit einer eigenen DNA-, RNA- oder Proteinsequenz arbeiten. Der Eingabetyp bleibt ausdrücklich wählbar.';
+        if(result?.ok && result.rna && result.frame===1 && result.mode==='fragment') {
+            const dna=result.normalized.replace(/U/g,'T');
+            if(dna===tc5b.syntheticCodingDna) caseNotice=tc5b.nucleotideExplanation;
+            else {
+                const variant=tc5b.variants.find(v=>v.syntheticCodingDna===dna);
+                if(variant) caseNotice='Veränderte synthetische TC5b-Codierung. Sie ist kein nachgewiesenes natürliches Gen. Die Arbeitssequenz enthält '+result.sequence.length+' Aminosäuren.';
+            }
+        } else if(result?.ok && result.alphabet==='PROTEIN') {
+            caseNotice='Protein-Eingabe: '+result.sequence.length+' Aminosäuren. Die ursprüngliche DNA oder RNA ist aus dieser Folge nicht eindeutig rekonstruierbar.';
+        }
+        $('caseNotice').textContent=caseNotice;
         $('syncedFasta').value=result?.ok&&result.sequence?studyCore.makeFasta(result):'';
         $('proteinFormatButtons').hidden=$('inputType').value!=='PROTEIN';
         $('btnAsPlain').disabled=!result?.ok; $('btnAsFasta').disabled=!result?.ok;
@@ -1710,13 +1731,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if(ticket!==study.renderRevision) return;
             if(!study.viewer) {
                 $('researchViewer').replaceChildren();
+                const probe=document.createElement('canvas');
+                const gl=probe.getContext('webgl')||probe.getContext('experimental-webgl');
+                if(!gl) throw new Error('Die 3D-Ansicht benötigt WebGL. Dieser Browser stellt es derzeit nicht bereit. Bitte einen Browser mit aktivierter Hardwarebeschleunigung verwenden. Sequenz, RNA-Schema und Mutationsvergleich bleiben verfügbar.');
+                gl.getExtension('WEBGL_lose_context')?.loseContext();
                 study.viewer=$3Dmol.createViewer($('researchViewer'),{backgroundColor:'#ffffff',antialias:true});
+                if(!study.viewer) throw new Error('Die 3D-Ansicht konnte nicht initialisiert werden.');
             }
             const experimental=studyCore.parsePdb(experimentPdb);
             let fit=null, description='',meta='';
             if(mode==='experiment') {
-                modelLayer(experimentPdb,0x4c6470);addLegend('Experiment · TC5b A', '#4c6470');
-                description='Experimentelle Ausgangsstruktur: 1L2Y · Kette A · NMR-Modell 1 · 20 AS.';
+                modelLayer(experimentPdb,0x4c6470);addLegend('Experiment · TC5b', '#4c6470');
+                description='Experimentelle TC5b-Struktur: 1L2Y · Kette A · NMR-Modell 1 · 20 AS.';
                 meta='Diese Referenz beschreibt TC5b. Sie wird auch bei veränderter Arbeitssequenz als Ausgangsreferenz bezeichnet. Für W6G wird daraus keine Mutantenstruktur erzeugt.';
             } else if(mode==='A' || mode==='B') {
                 const m=mode==='A'?a:b; if(!m) throw new Error('Für diese Sequenz ist noch kein passendes KI-Modell geladen.');
@@ -1741,7 +1767,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             study.viewer.resize(); study.viewer.zoomTo(); study.viewer.render();
             $('btnFit3D').disabled=false;message('modelStatus',description);$('modelMetadata').textContent=meta;
-        } catch(error) {if(ticket===study.renderRevision) message('modelStatus',error.message,'error');}
+        } catch(error) {
+            if(ticket===study.renderRevision) {
+                const explanation=error?.message||String(error)||'Die 3D-Ansicht konnte nicht aufgebaut werden.';
+                message('modelStatus',explanation,'error');
+                if(!study.viewer) {
+                    const fallback=document.createElement('p'); fallback.className='model-placeholder';
+                    fallback.textContent=explanation; $('researchViewer').replaceChildren(fallback);
+                }
+            }
+        }
     }
     function importFoldText(text,slot,expected) {
         if(typeof text!=='string'||text.length>10*1024*1024) throw new Error('Ergebnisdatei ist zu groß (höchstens 10 MiB).');
@@ -1756,12 +1791,15 @@ document.addEventListener('DOMContentLoaded', () => {
     async function readFoldFile() {
         const file=$('foldFile').files[0];if(!file)return;
         const slot=$('modelSlot').value,expected=slot==='A'?study.baseline?.sequence:(state.result?.ok?state.result.sequence:null);
+        const ticket=++study.importRevision[slot];
         try {
             if(!expected) throw new Error('Bitte zuerst die passende Ausgangs- oder Arbeitssequenz festlegen.');
             if(file.size>10*1024*1024) throw new Error('Ergebnisdatei ist zu groß (höchstens 10 MiB).');
-            importFoldText(await file.text(),slot,expected);
-        } catch(error) {message('importStatus','Import nicht übernommen: '+error.message,'error');}
-        $('foldFile').value='';
+            const text=await file.text();
+            if(ticket!==study.importRevision[slot]) return;
+            importFoldText(text,slot,expected);
+        } catch(error) {if(ticket===study.importRevision[slot]) message('importStatus','Import nicht übernommen: '+error.message,'error');}
+        if(ticket===study.importRevision[slot]) $('foldFile').value='';
     }
     function protocolText() {
         const current=state.result?.ok?state.result:null, comparison=study.baseline&&current?studyCore.compareSequences(study.baseline,current):null;
@@ -1796,6 +1834,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('foldFile').addEventListener('change',readFoldFile);
     $('btnImportPaste').addEventListener('click',()=>{
         const slot=$('modelSlot').value,expected=slot==='A'?study.baseline?.sequence:state.result?.sequence;
+        study.importRevision[slot]++;
         try{importFoldText($('foldPaste').value,slot,expected);}catch(error){message('importStatus','Import nicht übernommen: '+error.message,'error');}
     });
     $('btnCopyProtocol').addEventListener('click',async()=>{

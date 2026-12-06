@@ -1,0 +1,10 @@
+<section class="card" id="rnaSection" aria-labelledby="rnaHeading">
+  <div class="research-heading"><h2 id="rnaHeading">2. RNA lesen · Aminosäuren zuordnen</h2><span class="badge">Regelbasiert · Standardcode</span></div>
+  <p class="hint">RNA schematisch: R = Ribose, P = Phosphat. Chemische Endgruppen sind nicht dargestellt. Drei aufeinanderfolgende Basen bilden ein Codon. Wähle eine Dreiergruppe und vergleiche die zugeordnete Aminosäure.</p>
+  <div class="rna-ends"><span>RNA · 5′</span><span>3′ · durchgehender Strang</span></div>
+  <div id="rnaGrid" class="rna-grid" aria-label="RNA-Codons und zugehörige Aminosäuren"></div>
+  <div id="rnaStatus" class="message" role="status">Bitte zuerst eine DNA- oder RNA-Sequenz eingeben.</div>
+  <div class="btn-group" id="rnaPager" hidden><button id="rnaPrev" class="btn-secondary">Vorherige Codons</button><span id="rnaPageLabel" class="hint"></span><button id="rnaNext" class="btn-secondary">Weitere Codons</button></div>
+  <p class="hint rna-legend">Die Gruppierung und Zeilenumbrüche unterbrechen das Molekül nicht. Das Ribosom liest die RNA in Richtung 5′ → 3′; tRNAs bringen Aminosäuren. Die Peptidkette wächst von N → C. RNA wird dabei nicht chemisch in Peptid umgebaut.</p>
+  <p class="hint" id="rnaRemainder"></p>
+</section>
