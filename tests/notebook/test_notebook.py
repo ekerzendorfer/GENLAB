@@ -13,7 +13,7 @@ from unittest import mock
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOK = ROOT / "notebooks/GPL_ColabFold_V0_1_2.ipynb"
+NOTEBOOK = ROOT / "notebooks/GPL_ColabFold_V0_1_3.ipynb"
 nb = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
 source = "".join(nb["cells"][1]["source"])
 pure_source = source.split("# GPL_PURE_BEGIN\n", 1)[1].split("# GPL_PURE_END", 1)[0]
@@ -97,6 +97,18 @@ class NotebookTests(unittest.TestCase):
             with self.subTest(text=text[:30]):
                 with self.assertRaises(ValueError):
                     ns["parse_protein_input"](text)
+
+    def test_single_file_upload_in_both_widget_versions(self):
+        content = ">Form A ä\r\nNLY I\r\n".encode("utf-8-sig")
+        for upload in ({"form-a.fasta": {"content": content}}, ({"content": memoryview(content)},)):
+            text = ns["read_sequence_upload"](upload)
+            parsed = ns["parse_protein_input"](text)
+            self.assertEqual((parsed["header"], parsed["sequence"]), ("Form A ä", "NLYI"))
+        for bad in ((), ({"content": b""},), ({"content": b"\xff"},),
+                    ({"content": b">A\nNLY\n>B\nQQ"},), ({"content": b"A" * 65537},)):
+            with self.assertRaises(ValueError):
+                ns["read_sequence_upload"](bad)
+        self.assertEqual(ns["initial_input"](""), ("", ""))
 
     def test_pdb_sequence_and_confidence(self):
         sequence, values = ns["pdb_chain_sequence"](fixture_pdb())

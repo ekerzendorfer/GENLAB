@@ -1,0 +1,23 @@
+<div id="fvShell" aria-label="Moleküldarstellung" hidden>
+  <div class="settings" style="align-items:end">
+    <label>3D-Darstellung
+      <select id="fvStyle">
+        <option value="cartoon">Cartoon · Faltung</option>
+        <option value="stick">Stäbchen · Bindungen</option>
+        <option value="sphere">Kugel-Stab · Atome</option>
+      </select>
+    </label>
+    <button type="button" class="btn-secondary" id="fvFit" disabled>3D-Ansicht einpassen</button>
+    <label id="fvPlaneLabel" hidden>Projektion des Cα-Rückgrats
+      <select id="fvPlane"><option>XY</option><option>XZ</option><option>YZ</option></select>
+    </label>
+    <button type="button" class="btn-secondary" id="fvRetry" hidden>3D erneut laden</button>
+  </div>
+  <p id="fvLegend" class="model-legend" aria-label="Modellfarben"></p>
+  <div id="fvStage" class="model-view" style="width:min(100%,74vh);height:auto;aspect-ratio:1;margin:8px auto">
+    <div id="fvCanvas" style="position:absolute;inset:0" hidden></div>
+    <svg id="fvSvg" viewBox="0 0 400 400" style="position:absolute;inset:0;width:100%;height:100%" role="img" aria-label="Projektion des Cα-Rückgrats"></svg>
+  </div>
+  <p id="fvStatus" class="hint" role="status"></p>
+  <p id="fvMetrics" class="message" hidden></p>
+</div>
