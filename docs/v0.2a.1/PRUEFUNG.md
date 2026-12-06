@@ -68,6 +68,13 @@ In der Entwicklungsprüfung im Browser wurden folgende Abläufe geprüft:
 - sichtbare Fehlerbehandlung ungültiger Eingaben;
 - Forschungsprotokoll und Kopierablauf.
 
+Die Abnahmeanleitung wurde als Webseite geöffnet. Ihre Kopiertaste meldete
+Erfolg, beim Einfügen in einen anderen Tab lieferte die Cloud-Zwischenablage
+jedoch noch den vorherigen Inhalt. Die Anleitung markiert den gewählten
+Beispieltext daher zusätzlich und nennt dauerhaft den manuellen Kopierweg.
+Die tatsächliche Zwischenablagenübernahme dieser Abnahmevorlagen bleibt Teil
+der Prüfung im Autorenbrowser; sie wird hier nicht als erfolgreich vermerkt.
+
 Die Autorenabnahme wiederholt die wesentlichen Abläufe in acht überschaubaren
 Bediengruppen. Sie enthält zusätzlich die Fenster-/Linkprüfung und die
 ausdrückliche 3D-Geräteprüfung.

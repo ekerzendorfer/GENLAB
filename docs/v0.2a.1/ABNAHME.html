@@ -10,7 +10,7 @@
 <p>Ein vollständiger Prüfdurchlauf durch <strong>TC5b, RNA-Schema, Übersetzung, Basenaustausch, Sequenzformate und experimentelle Referenz</strong>.</p>
 <div class="actions"><a class="button" href="https://raw.githack.com/ekerzendorfer/GENLAB/538d85854d0ecf4bd62dd153a2ab3d9712c94b72/versions/v0.2a.1/index.html?example=tc5b" target="_blank" rel="noopener noreferrer">GENLAB mit TC5b öffnen ↗</a><a class="button secondary" href="https://raw.githack.com/ekerzendorfer/GENLAB/dev/genlab-v0.2a.1/previews/gpl-v0.1a/index.html" target="_blank" rel="noopener noreferrer">GPL-Hub öffnen ↗</a><a class="button secondary" href="https://colab.research.google.com/github/ekerzendorfer/GENLAB/blob/b22d4e094f1e9b08c88ce9f531a47f677e4e5e65/notebooks/GPL_ColabFold_V0_1.ipynb" target="_blank" rel="noopener noreferrer">Fold-Notebook zum Erproben ↗</a></div>
 <div class="notice"><strong>Was diese Abnahme freigibt:</strong> die Basisversion V0.2a.1. Die Punkte <strong>1–8</strong> benötigen keinen ColabFold-Lauf. Punkt <strong>6</strong> prüft die experimentelle 3D-Ansicht auf deinem Gerät; diese Geräteprüfung ist noch offen. Der anschließende <strong>Fold-Test F</strong> ist getrennt und optional. Echte vorbereitete KI-Modelle liegen noch nicht vor; ein vollständiger Fold-freier A/B-Strukturvergleich wird damit noch nicht freigegeben.</div>
-<p class="small">Diese Anleitung lässt sich direkt im Browser lesen; ein Download ist nicht nötig. Lass sie neben dem Labor geöffnet. Änderungen aktualisieren sich im GENLAB automatisch. Bei Unsicherheit setzt <strong>TC5b-Beispiel laden</strong> das Beispiel samt Ausgangssequenz A neu ein.</p>
+<p class="small">Diese Anleitung lässt sich direkt im Browser lesen; ein Download ist nicht nötig. Lass sie neben dem Labor geöffnet. Die Testfolgen stehen in markierbaren Textfeldern. Falls beim Einfügen noch ein alter Zwischenablageninhalt erscheint, markiere die gewünschte Folge im Textfeld und kopiere sie mit Strg+C beziehungsweise ⌘C. Änderungen aktualisieren sich im GENLAB automatisch. Bei Unsicherheit setzt <strong>TC5b-Beispiel laden</strong> das Beispiel samt Ausgangssequenz A neu ein.</p>
 <nav class="toc" aria-label="Prüfgruppen"><a href="#p1">1 · Einstieg</a><a href="#p2">2 · RNA</a><a href="#p3">3 · Mutationen</a><a href="#p4">4 · Eingabeformate</a><a href="#p5">5 · 30/31 AS</a><a href="#p6">6 · 3D-Geräteprüfung</a><a href="#p7">7 · Protokoll</a><a href="#p8">8 · Fenster &amp; Links</a><a href="#fold">F · Optionaler Fold-Test</a><a href="#rueckmeldung">Rückmeldung</a></nav>
 </header>
 <main>
@@ -92,7 +92,8 @@ NLYIQWLKDGGPSSGRPPPS</textarea><button class="copy" type="button" data-copy="fas
 'use strict';
 for(const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click',async()=>{
  const field=document.getElementById(button.dataset.copy), status=document.getElementById('copy-status');
- try{await navigator.clipboard.writeText(field.value);button.textContent='Kopiert';status.textContent='Beispieltext kopiert. Im GENLAB-Eingabefeld einsetzen.';}
+ field.focus();field.select();
+ try{await navigator.clipboard.writeText(field.value);button.textContent='Kopiert';status.textContent='Beispieltext kopiert und weiterhin markiert. Falls beim Einfügen ein alter Inhalt erscheint: den markierten Text mit Strg+C beziehungsweise ⌘C kopieren.';}
  catch(error){field.focus();field.select();status.textContent='Automatisches Kopieren ist gesperrt. Der Beispieltext ist markiert: Strg+C beziehungsweise ⌘C verwenden.';}
 });
 </script></body></html>
