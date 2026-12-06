@@ -1,5 +1,26 @@
 # Änderungsprotokoll
 
+## V0.2a.1 – 06.12.2026 – Basis zur Autorenabnahme
+
+- Gemeinsame Protein-/FASTA-Eingabe und synchronisierte FASTA-Ausgabe.
+- RNA-Schema mit Ribose-/Phosphat-Rückgrat, Codons und zugeordneten Resten.
+- Vollständige Sequenzansicht ab 31 AS bei erhaltener 30-AS-Zeichengrenze.
+- TC5b-Fall mit synthetischer DNA, gesichertem A, Arbeitssequenz B sowie
+  synonymem Austausch, W6G und vorzeitigem Stopp.
+- Originale 1L2Y-Daten, geprüfte Auswahl von NMR-Modell 1/Kette A und
+  strikte Trennung von Experiment, KI-Vorhersage und Sequenzschluss.
+- Sicherer Import einzelner GPL-Ergebnisse aus dem vereinfachten Notebook;
+  echte PDB-Sequenz, Modellvertrauen und Zuordnung werden geprüft.
+- Starre Ausrichtung passender Modelle, Forschungsprotokoll und verständlicher
+  Ersatzhinweis bei fehlendem WebGL.
+- Vereinfachtes GPL-Fold-Notebook V0.1 mit vier Schritten und Export ohne ZIP.
+- GPL-Hub V0.1a als vorübergehende Vorschau im Entwicklungsbranch.
+
+Diese Fassung ist noch nicht vom Autor abgenommen. Die aktive Startdatei und
+alle bisher freigegebenen Fassungen bleiben unverändert. Ein echter GPU-Lauf,
+die Geräteabnahme der 3D-Ansicht und die vorbereiteten TC5b-/W6G-KI-Ergebnisse
+stehen aus. Dokumentation: `docs/v0.2a.1/` und `notebooks/`.
+
 ## V0.1a.1 – 30.11.2026 – freigegeben: Codon-Eingabe und Prolin-Darstellung
 
 - Alle Codons der Aminosäureliste einzeln anklickbar; drei Stopcodons separat.
