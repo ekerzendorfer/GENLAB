@@ -10,6 +10,14 @@ except ImportError:
 examples = {
     "TC5b · Ausgangsform A": (TC5B_A, "TC5b Ausgangsform A"),
     "TC5b · W6G B": (TC5B_B, "TC5b W6G – Forschungsvariante B"),
+    "GB1 · 1PGA · A (56 AS)": (
+        "MTYKLILNGKTLKGETTTEAVDAATAEKVFKQYANDNGVDGEWTYDDATKTFTVTE",
+        "GB1 · Ausgangsform · 1PGA Kette A",
+    ),
+    "Ubiquitin · 1UBQ · A (76 AS)": (
+        "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+        "Ubiquitin · Ausgangsform · 1UBQ Kette A",
+    ),
 }
 case_choice = widgets.Dropdown(options=list(examples) + ["Eigene Sequenz"],
                                description="Beispiel:", layout=widgets.Layout(width="100%"))
