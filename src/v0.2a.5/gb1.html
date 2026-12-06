@@ -1,0 +1,25 @@
+<section id="gb1Panel" class="card" hidden aria-labelledby="gb1Heading">
+  <p><a href="../../previews/gpl-v0.1d/index.html#weg-1">← Zum GPL-Hub</a></p>
+  <h2 id="gb1Heading">GB1 · Wie gut trifft die Vorhersage das Experiment?</h2>
+  <p>Untersuche die B1-Domäne von Protein G. In beiden Strukturen stecken dieselben 56 Aminosäuren. Eine Helix liegt an einem Faltblatt mit vier Strängen. Erkennst du beide Bereiche in der Überlagerung wieder?</p>
+  <details><summary>Die 56 Aminosäuren untersuchen</summary><div id="gb1SequenceSlot"></div>
+    <a class="btn-link btn-secondary" href="?example=gb1-sequence#inputHeading" target="_blank" rel="noopener">Mit der GB1-Sequenz im freien GEN-LAB arbeiten ↗</a>
+  </details>
+  <div class="model-workspace">
+    <div class="model-controls">
+      <h3>1. Zwei Quellen für dieselbe Kette</h3>
+      <p><strong class="gb1-ref">Experiment · Petrol</strong><br>Röntgenstruktur 1PGA, Kette A. Die Auflösung des Experiments beträgt 2,07 Å. <a href="https://www.rcsb.org/structure/1PGA" target="_blank" rel="noopener">Eintrag bei RCSB PDB ↗</a></p>
+      <p><strong class="gb1-ki">KI-Vorhersage · Orange</strong><br>Vorbereiteter ColabFold-Lauf für dieselbe Aminosäurefolge. Mittlerer pLDDT <span id="gb1Mean"></span> von 100. Dieser Wert beschreibt das Vertrauen der KI in die lokale Struktur.</p>
+      <h3>2. Erst einzeln ansehen, dann überlagern</h3>
+      <label>Strukturansicht <select id="gb1Mode"><option value="ref">Experiment</option><option value="ki">KI-Vorhersage</option><option value="both">Überlagerung</option></select></label>
+      <p class="hint">Achte auf den Verlauf der Kette in der Helix und an den beiden Kettenenden.</p>
+      <button type="button" class="btn-secondary" id="gb1Fit" hidden>Ansicht einpassen</button>
+      <p id="gb1Geometry" class="message" hidden></p>
+      <div id="gb1Probe" hidden><label>Position vergleichen <select id="gb1Position"></select></label><p id="gb1Distance" role="status"></p></div>
+    </div>
+    <div class="model-display"><div class="model-view" id="gb1Viewer"></div><p id="gb1ViewInfo" class="hint" role="status"></p></div>
+  </div>
+  <h3>3. Begründe deine Beobachtung</h3>
+  <p>Vergleiche Position 30 in der Helix mit Position 56 am Kettenende. Was verrät der Abstand an einer einzelnen Position, was der RMSD über alle 56 Positionen?</p>
+  <details><summary>Deutung prüfen</summary><p>Die Ausrichtung verwendet alle 56 Cα-Atome des Rückgrats. Der RMSD fasst ihre Abstände nach einer gemeinsamen Drehung und Verschiebung zusammen. Einzelne Positionen können stärker abweichen. Die 2,07 Å Auflösung der Röntgendaten beschreiben eine andere Größe.</p><p>1PGA war bereits vor dem Training von AlphaFold2 öffentlich bekannt. Die Übereinstimmung zeigt, wie ähnlich die Strukturen in diesem Beispiel sind. Eine Aussage über die Bindungsstärke von GB1 erfordert weitere Daten.</p></details>
+</section>
