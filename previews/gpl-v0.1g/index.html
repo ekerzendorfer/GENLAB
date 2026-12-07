@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vier Lernwege vom genetischen Code über Proteinstrukturen bis zur Wirkstoffbindung. Ein Einstieg für den Biologie- und Chemieunterricht der Sekundarstufe II.">
+  <title>GEN-PROTEINLABOR · GPL</title>
+  <style>
+    :root{color-scheme:light;--ink:#172e3c;--muted:#526773;--paper:#f4f7f8;--line:#d6e1e5;--teal:#086f72;--teal-soft:#e7f4f1;--blue:#245b92;--blue-soft:#edf3fa;--plum:#704f8d;--plum-soft:#f3eef7;--gold:#805300;--gold-soft:#fff5da;--radius:18px;--shadow:0 10px 28px #17344108}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}button,a,input,summary{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #c08014;outline-offset:4px}button{font:inherit}p{margin:0 0 1em}h1,h2,h3,h4{line-height:1.2;text-wrap:balance}h1{font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.045em;margin:.35rem 0 1rem}h2{font-size:clamp(1.45rem,2.4vw,2rem);letter-spacing:-.025em;margin:0 0 .65rem}h3{font-size:1.1rem;margin:0 0 .65rem}h4{font-size:1rem;margin:0 0 .35rem}ul,ol{padding-left:1.3rem;margin:.5rem 0 1rem}li+li{margin-top:.45rem}[hidden]{display:none!important}.shell{max-width:1180px;margin:0 auto;padding:0 28px}.skip{position:absolute;left:16px;top:-80px;background:#fff;padding:12px;z-index:10}.skip:focus{top:12px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 0 17px;border-bottom:1px solid var(--line)}.brand{font-size:.87rem;font-weight:750;letter-spacing:.13em;display:flex;align-items:center;gap:12px}.brandmark{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--ink);color:#fff;font-size:.85rem;letter-spacing:.02em}.release{font-size:.77rem;line-height:1.35;color:var(--muted);text-align:right}.release strong{display:block;color:var(--ink);font-weight:650}.hero{display:grid;grid-template-columns:1.45fr 1fr;gap:48px;align-items:center;padding:40px 0 35px}.eyebrow{font-size:.74rem;letter-spacing:.13em;font-weight:750;text-transform:uppercase;color:var(--teal);margin:0}.hero .lead{font-size:1.13rem;line-height:1.55;max-width:620px;margin-bottom:0;color:var(--muted)}.hero-note{padding:24px 26px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.hero-note p{font-size:.96rem;margin:0}.hero-note b{display:block;font-size:1rem;margin-bottom:8px}.evidence-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.badge{display:inline-block;font-size:.73rem;font-weight:650;padding:4px 9px;border-radius:99px;background:#edf2f4;color:#344f5c;line-height:1.55}.badge.rule{color:var(--teal);background:var(--teal-soft)}.badge.ai{color:var(--blue);background:var(--blue-soft)}.badge.experiment{color:var(--plum);background:var(--plum-soft)}.section-label{font-size:.8rem;font-weight:700;color:var(--muted);margin:0 0 10px}.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}.path-card{display:flex;flex-direction:column;position:relative;text-decoration:none;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-height:230px;transition:box-shadow .16s,border-color .16s,transform .16s}.path-card:hover{border-color:var(--teal);box-shadow:var(--shadow);transform:translateY(-2px);text-decoration:none}.path-card[aria-current="true"]{border:2px solid var(--teal);padding:21px;background:linear-gradient(155deg,#fff,#edf8f5)}.path-card .path-top{display:flex;align-items:center;gap:10px;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:16px}.path-number{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--teal-soft);color:var(--teal);font-size:.9rem}.path-card:nth-child(2) .path-number{background:var(--blue-soft);color:var(--blue)}.path-card:nth-child(3) .path-number{background:var(--plum-soft);color:var(--plum)}.path-card h3{font-size:1.17rem;margin-bottom:10px;max-width:240px}.path-card p{font-size:.92rem;color:var(--muted);line-height:1.5;margin:0 0 18px}.path-card .open-label{margin-top:auto;font-size:.82rem;font-weight:700;color:var(--teal)}.workspace{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:28px}.path-panel{padding:30px}.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px}.panel-heading .eyebrow{margin-bottom:8px}.panel-heading p:last-child{margin-bottom:0;color:var(--muted);max-width:690px}.panel-tag{flex:none;padding:7px 12px;border-radius:99px;background:var(--teal-soft);color:var(--teal);font-size:.77rem;font-weight:700}.panel-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:30px;align-items:start}.steps{list-style:none;padding:0;margin:0;counter-reset:step}.steps li{counter-increment:step;position:relative;padding-left:44px;margin:0 0 20px}.steps li:before{content:counter(step);position:absolute;left:0;top:0;width:29px;height:29px;background:#edf2f4;border-radius:50%;display:grid;place-items:center;font-size:.82rem;font-weight:700}.steps li strong{display:block;margin-bottom:3px;font-size:.98rem}.steps li p{font-size:.92rem;line-height:1.55;color:var(--muted);margin:0}.side-card{border:1px solid var(--line);background:#f8fafb;border-radius:14px;padding:20px}.side-card p{font-size:.9rem;color:var(--muted)}.side-card p:last-child{margin-bottom:0}.metadata{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:.85rem;margin:15px 0}.metadata dt{color:var(--muted)}.metadata dd{margin:0;font-weight:600}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 10px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--teal);border-radius:10px;background:var(--teal);color:#fff;font-size:.9rem;font-weight:650;text-align:center;text-decoration:none;line-height:1.4}.button:hover{background:#07595b;border-color:#07595b;color:#fff;text-decoration:none}.button.secondary{background:#fff;color:var(--teal);border-color:#b9cecf}.button.secondary:hover{background:var(--teal-soft)}.button[aria-disabled="true"]{background:#edf1f3;border-color:var(--line);color:#60717a;cursor:default}.hint{font-size:.8rem!important;line-height:1.5;color:var(--muted);margin-bottom:0}.notice{border-left:3px solid #b57d1d;background:var(--gold-soft);padding:12px 15px;border-radius:0 9px 9px 0;color:#674b17;font-size:.87rem;line-height:1.55;margin-top:20px}.notice strong{color:#573d0d}.reference-strip{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}.reference-strip a{white-space:nowrap}.compact-note{margin-top:18px;font-size:.85rem;color:var(--muted)}.evidence{margin:32px 0}.evidence summary{cursor:pointer;list-style-position:outside;font-size:1.05rem;font-weight:650;margin-left:20px;padding:5px 0}.evidence summary span{font-size:.83rem;color:var(--muted);font-weight:400;display:block;margin-top:4px}.evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}.evidence-card{padding:20px;background:#fff;border:1px solid var(--line);border-radius:14px}.evidence-card h3{margin-top:12px}.evidence-card p{font-size:.9rem;color:var(--muted);margin:0}.future{border-top:1px solid var(--line);padding-top:24px;margin-top:28px}.future h2{font-size:1.1rem}.future-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.future-item{display:flex;align-items:start;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#ffffff75}.future-item p{margin:3px 0 0;font-size:.84rem;color:var(--muted)}.future-item strong{font-size:.94rem}.future-item .badge{white-space:nowrap;margin-left:auto}.footer{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-top:1px solid var(--line);padding:24px 0 32px;margin-top:35px;font-size:.78rem;color:var(--muted)}.footer p{margin:0}.footer-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 16px}.noscript{padding:14px;background:var(--gold-soft);border-radius:10px}.link-status{font-size:.85rem;color:var(--gold);margin:12px 0}.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:850px){.hero{grid-template-columns:1fr;gap:22px;padding-top:28px}.hero-note{max-width:none}.paths{gap:10px}.path-card{padding:18px;min-height:240px}.path-card[aria-current="true"]{padding:17px}.panel-grid{gap:22px;grid-template-columns:1.2fr 1fr}.path-panel{padding:24px}.evidence-grid{grid-template-columns:1fr}.evidence-card{padding:18px}.evidence-card h3{margin:8px 0}.evidence-card p{max-width:75ch}}@media(max-width:650px){.shell{padding:0 16px}.topbar{padding-top:16px;gap:10px}.brand{font-size:.73rem;letter-spacing:.09em}.brandmark{width:38px;height:38px}.release{font-size:.68rem}.hero{padding-bottom:25px}h1{font-size:2rem}.hero .lead{font-size:1rem}.hero-note{padding:19px}.paths{grid-template-columns:1fr}.path-card{min-height:0;padding:17px 18px}.path-card[aria-current="true"]{padding:16px 17px}.path-card .path-top{margin-bottom:9px}.path-card h3{max-width:none;font-size:1.13rem}.path-card p{margin-bottom:10px}.path-card .open-label{align-self:flex-end}.panel-heading{display:block}.panel-tag{display:inline-block;margin-top:12px}.panel-grid{grid-template-columns:1fr;gap:22px}.path-panel{padding:22px 18px}.steps li{margin-bottom:17px}.actions{flex-direction:column;align-items:stretch}.button{width:100%}.future-grid{grid-template-columns:1fr}.footer{display:block}.footer-links{justify-content:flex-start;margin-top:14px}.reference-strip a{white-space:normal}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.path-card{transition:none}.path-card:hover{transform:none}}@media print{body{background:#fff}.shell{max-width:none;padding:0}.paths,.actions,.footer-links,.skip{display:none}.path-panel[hidden]{display:block!important}.workspace{box-shadow:none}.hero{padding:20px 0}.hero-note{box-shadow:none}.path-panel{break-inside:avoid}.evidence-grid{display:block}.evidence-card{break-inside:avoid}.future{display:none}}
+  @media(min-width:651px){.paths{grid-template-columns:repeat(2,minmax(0,1fr))}.path-card{min-height:0}}@media(min-width:1050px){.paths{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lernwege">Zu den Lernwegen</a>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brandmark" aria-hidden="true">GPL</span><span>CHEMIE MIT KI</span></div>
+      <div class="release"><strong>V0.1g · Forschungsweg Fluoreszenz</strong>Zur Autorenprüfung</div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Biologie &amp; Chemie · Sekundarstufe II</p>
+          <h1 id="page-title">GEN-PROTEINLABOR</h1>
+          <p class="lead">Wie wird aus einer Basenfolge eine Peptidkette? Wie hängen Struktur, Mutation und Wirkstoffbindung zusammen? Wähle eine Frage und untersuche sie im passenden Labor.</p>
+        </div>
+        <aside class="hero-note" aria-label="So wird geforscht">
+          <b>Vermuten. Untersuchen. Begründen.</b>
+          <p>Vergleiche, was du aus dem genetischen Code ableiten kannst, was ein Computermodell vorhersagt und was experimentelle Daten zeigen.</p>
+          <div class="evidence-row"><span class="badge rule">Genetischer Code</span><span class="badge ai">KI-Vorhersage</span><span class="badge experiment">Experiment</span></div>
+        </aside>
+      </section>
+
+      <section id="lernwege" aria-label="Lernweg auswählen">
+        <p class="section-label">Vier Fragen – vier Forschungswege</p>
+        <nav class="paths" aria-label="Lernwege">
+          <a class="path-card" href="#weg-1" data-route="1" aria-controls="weg-1" aria-current="true">
+            <div class="path-top"><span class="path-number">1</span>GENLAB · TC5b</div>
+            <h3>Vom Codon zur Peptidkette</h3>
+            <p>Lies die RNA, verfolge die Aminosäurefolge und untersuche das Miniprotein Trp-cage.</p>
+            <span class="open-label">Einstieg ansehen →</span>
+          </a>
+          <a class="path-card" href="#weg-2" data-route="2" aria-controls="weg-2">
+            <div class="path-top"><span class="path-number">2</span>PROTEINLABOR · CA2 &amp; AZM</div>
+            <h3>Wie bindet ein Hemmstoff?</h3>
+            <p>Untersuche Acetazolamid in der Bindungstasche der Carbonanhydrase.</p>
+            <span class="open-label">Einstieg ansehen →</span>
+          </a>
+          <a class="path-card" href="#weg-3" data-route="3" aria-controls="weg-3">
+            <div class="path-top"><span class="path-number">3</span>PROTEINLABOR · H94N</div>
+            <h3>Was verändert eine Mutation?</h3>
+            <p>Vergleiche zwei experimentelle Strukturen und betrachte die Bindungsstelle genauer.</p>
+            <span class="open-label">Einstieg ansehen →</span>
+          </a>
+          <a class="path-card" href="#weg-4" data-route="4" aria-controls="weg-4">
+            <div class="path-top"><span class="path-number">4</span>GENLAB · CRISPR</div>
+            <h3>Wie wird aus Grün Blau?</h3>
+            <p>Verfolge eine editierte DNA-Base bis zum Leuchtsignal einer Zelle.</p>
+            <span class="open-label">Einstieg ansehen →</span>
+          </a>
+        </nav>
+      </section>
+
+      <noscript><p class="noscript">JavaScript ist ausgeschaltet. Alle vier Einstiege bleiben unten lesbar. Die Labore und das Notebook benötigen zur Ausführung JavaScript.</p></noscript>
+      <p id="route-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+      <p id="link-status" class="link-status" role="status" hidden></p>
+
+      <section class="side-card" aria-labelledby="own-sequence-heading" style="margin-bottom:22px">
+        <h2 id="own-sequence-heading">Ein eigenes Peptid oder Protein untersuchen</h2>
+        <p>Baue deine Sequenz aus Codons auf oder importiere sie als FASTA. Der freie Durchlauf begleitet dich beim ersten ColabFold-Lauf und beim Öffnen deines Modells. Danach kannst du eine experimentelle Struktur hinzufügen oder eine Variante berechnen und beide Modelle vergleichen.</p>
+        <a class="button" href="../../versions/v0.2a.7-d1/index.html?mode=workflow">Freien Durchlauf starten →</a>
+      </section>
+      <div class="workspace">
+        <section class="path-panel" id="weg-1" aria-labelledby="heading-1">
+          <header class="panel-heading">
+            <div><p class="eyebrow">Lernweg 1 · Vom Codon zur Peptidkette</p><h2 id="heading-1" tabindex="-1">Was lässt sich aus einer Sequenz ableiten?</h2><p>Beginne mit <strong>Trp-cage / TC5b</strong>: Eine Kette aus 20 Aminosäuren verbindet den genetischen Code mit einer experimentell untersuchten 3D-Struktur.</p></div>
+            <span class="panel-tag">Ohne eigenen Fold-Lauf</span>
+          </header>
+          <div class="panel-grid">
+            <div>
+              <ol class="steps">
+                <li><strong>RNA in eine Peptidfolge übersetzen</strong><p>Untersuche die Zuordnung von UGG an Position 6 zu Tryptophan und den Stopp am Ende.</p></li>
+                <li><strong>Die KI-Vorhersage am Experiment prüfen</strong><p>Vergleiche das vorbereitete Modell für TC5b mit der NMR-Referenz 1L2Y.</p></li>
+                <li><strong>Einen Basenaustausch untersuchen</strong><p>Formuliere deine Vermutung. Aus UGG wird GGG. Was ändert sich an der Seitenkette?</p></li>
+                <li><strong>Beide KI-Modelle vergleichen</strong><p>Untersuche Überlagerung und Modellvertrauen. Halte fest, was sich daraus über die tatsächliche Stabilität ableiten lässt.</p></li>
+              </ol>
+              <div class="actions"><a class="button" href="../../versions/v0.2a.7-d1/index.html?example=tc5b#tc5bGuide" target="_blank" rel="noopener noreferrer">TC5b mit vorbereiteten Daten erforschen ↗</a><a class="button secondary" href="../../versions/v0.2a.7-d1/index.html?example=gb1" target="_blank" rel="noopener noreferrer">GB1 mit dem Experiment vergleichen ↗</a><a class="button secondary" href="../../versions/v0.2a.7-d1/index.html?example=ubiquitin">Ubiquitin mit dem Experiment vergleichen ↗</a><a class="button secondary" href="../../versions/v0.2a.7-d1/index.html?mode=free#inputHeading" target="_blank" rel="noopener noreferrer">Leeres GEN-LAB öffnen ↗</a><a class="button secondary" href="https://www.rcsb.org/structure/1L2Y" target="_blank" rel="noopener noreferrer">PDB-Quelle 1L2Y ↗</a></div>
+              <p class="hint">Der geführte Lernweg öffnet direkt im GENLAB. Für das Beispiel brauchst du kein Colab-Konto und keine eigene Faltungsberechnung.</p>
+            </div>
+            <aside class="side-card" aria-labelledby="tc5b-heading">
+              <span class="badge experiment">Experimentelle Referenz</span>
+              <h3 id="tc5b-heading" style="margin-top:12px">Ein Miniprotein als Ausgangspunkt</h3>
+              <p>TC5b wurde gezielt entworfen. Seine kleine Kette passt vollständig in die chemische Peptidzeichnung des GENLAB.</p>
+              <dl class="metadata"><dt>Beispiel</dt><dd>Trp-cage / TC5b</dd><dt>Sequenzlänge</dt><dd>20 Aminosäuren</dd><dt>PDB-Eintrag</dt><dd>1L2Y · Kette A</dd><dt>Methode</dt><dd>Lösungs-NMR</dd></dl>
+              <p class="hint">Eine experimentelle Struktur und eine KI-Vorhersage sind unterschiedliche Datenquellen. Die dafür verwendete Codonfolge ist als synthetisches Beispiel gekennzeichnet.</p>
+            </aside>
+          </div>
+          <div class="notice"><strong>Was du vergleichst.</strong> Für TC5b gibt es eine experimentelle NMR-Referenz und ein KI-Modell. Für W6G steht in diesem Lernweg ein KI-Modell zur Verfügung. Sein niedrigeres Modellvertrauen ist kein experimenteller Nachweis, dass W6G entfaltet ist.</div>
+          <details class="compact-note">
+            <summary><strong>Optional: eine eigene Strukturvorhersage ausprobieren</strong></summary>
+            <p style="margin-top:12px">Das vereinfachte GPL-Notebook führt durch Eingabe, Berechnung und Ergebnisexport. Wähle dort <b>TC5b · Ausgangsform A</b> oder <b>TC5b · W6G B</b>. Für eigene Sequenzen nutze im GENLAB <b>FASTA von A kopieren</b> beziehungsweise <b>FASTA von B kopieren</b> und füge sie im Notebook ein.</p>
+            <p>Der Link sendet keine Sequenz automatisch. Ein eigener ColabFold-Lauf benötigt eine verfügbare Colab-Laufzeit. Alle fünf Stationen kannst du mit den vorbereiteten Daten auch ohne diesen Lauf bearbeiten.</p>
+            <div class="actions"><a class="button secondary" data-link="notebook" href="#link-status" target="_blank" rel="noopener noreferrer">GPL-Fold-Notebook öffnen ↗</a><a href="https://colab.research.google.com/github/sokrypton/ColabFold/blob/main/AlphaFold2.ipynb" target="_blank" rel="noopener noreferrer">Vollständiges ColabFold-Notebook ↗</a></div>
+            <p class="hint">Ein vorhergesagtes Modell zeigt keine beobachtete Faltungsbewegung. Ähnliche Modelle vor und nach einer Mutation schließen eine biologische Wirkung nicht aus.</p>
+          </details>
+        </section>
+
+        <section class="path-panel" id="weg-2" aria-labelledby="heading-2">
+          <header class="panel-heading">
+            <div><p class="eyebrow">Lernweg 2 · Struktur und Wirkstoff</p><h2 id="heading-2" tabindex="-1">Wie bindet Acetazolamid an CA2?</h2><p>Untersuche die räumliche Anordnung von Protein, Wirkstoff und Zink. Das PROTEINLABOR führt dich mit vier Schritten und eigenen Lernnotizen durch das Beispiel.</p></div>
+            <span class="panel-tag">Ohne eigenen Fold-Lauf</span>
+          </header>
+          <div class="panel-grid">
+            <div>
+              <ol class="steps">
+                <li><strong>PROTEINLABOR öffnen</strong><p>Der Link öffnet den geführten CA2-Lernweg im Bereich <b>Struktur &amp; Funktion</b>.</p></li>
+                <li><strong>Orientieren</strong><p>Lies bei „1. Orientieren“, wofür Acetazolamid eingesetzt wird. Bei einem späteren Besuch kannst du deinen Lernschritt fortsetzen.</p></li>
+                <li><strong>Den experimentellen Komplex laden</strong><p>Klicke auf <b>Komplex laden (3HS4: CA2 + Acetazolamid)</b>. Folge danach den Schritten im Labor und halte deine Vermutung, Beobachtung und Erklärung fest.</p></li>
+              </ol>
+              <div class="actions"><a class="button" href="https://raw.githack.com/ekerzendorfer/PROTEINLABOR/b9edbddd548a4c0659b23de9f2edaa7dee4097b8/versions/v0.2c.1/index.html#weg-2" target="_blank" rel="noopener noreferrer">CA2-Lernweg öffnen ↗</a></div>
+              <p class="hint">Alle vier Schritte lassen sich mit der experimentellen Struktur bearbeiten.</p>
+            </div>
+            <aside class="side-card" aria-labelledby="azm-heading">
+              <span class="badge experiment">Experimentelle Struktur</span>
+              <h3 id="azm-heading" style="margin-top:12px">Worauf achtest du?</h3>
+              <p>Finde AZM und das violette Zinkion. Untersuche die Bindungstasche aus mehreren Blickrichtungen und nutze die Abstandsangaben.</p>
+              <p><strong>Deine Leitfrage:</strong><br>Welche Beobachtungen stützen deine Erklärung für die Hemmung des Enzyms?</p>
+              <p class="hint">Kontaktlinien zeigen ausgewählte geometrische Beziehungen. Aus räumlicher Nähe allein folgt kein Nachweis einer Wasserstoffbrücke.</p>
+            </aside>
+          </div>
+          <p class="reference-strip">Grundlage: <a href="https://www.rcsb.org/structure/3HS4" target="_blank" rel="noopener noreferrer">RCSB/PDB 3HS4 ↗</a> · CA2 mit Acetazolamid · Röntgenstruktur. Weitere Fachquellen und Erklärungen stehen direkt im Lernweg.</p>
+        </section>
+
+        <section class="path-panel" id="weg-3" aria-labelledby="heading-3">
+          <header class="panel-heading">
+            <div><p class="eyebrow">Lernweg 3 · Mutation und Strukturvergleich</p><h2 id="heading-3" tabindex="-1">Reicht ein ähnliches Rückgrat für gleiche Funktion?</h2><p>Bei H94N wird Histidin an Referenzposition 94 durch Asparagin ersetzt. Vergleiche die experimentellen Strukturen und untersuche die Umgebung dieser Stelle.</p></div>
+            <span class="panel-tag">Ohne eigenen Fold-Lauf</span>
+          </header>
+          <div class="panel-grid">
+            <div>
+              <ol class="steps">
+                <li><strong>Den H94N-Lernweg öffnen</strong><p>Der Link öffnet den geführten Vergleich im PROTEINLABOR.</p></li>
+                <li><strong>Eine Vermutung festhalten</strong><p>Was könnte sich an Position 94 ändern? Trage deine Vermutung im ersten Lernschritt ein.</p></li>
+                <li><strong>Das geprüfte Strukturpaar laden</strong><p>Wähle <b>Geprüftes CA2/H94N-Paar laden</b>. Folge den vier Lernschritten: Position 94 untersuchen, beide Strukturen ausrichten und deine Beobachtungen begründen.</p></li>
+              </ol>
+              <div class="actions"><a class="button" href="https://raw.githack.com/ekerzendorfer/PROTEINLABOR/b9edbddd548a4c0659b23de9f2edaa7dee4097b8/versions/v0.2c.1/index.html#weg-3" target="_blank" rel="noopener noreferrer">H94N-Lernweg öffnen ↗</a></div>
+              <p class="hint">Das vorbereitete Vergleichspaar ist unabhängig von eigenen Eingabesequenzen. Die Schaltfläche „CA2 und H94N ausrichten“ stellt die räumliche Überlagerung her.</p>
+            </div>
+            <aside class="side-card" aria-labelledby="h94n-heading">
+              <span class="badge experiment">Zwei experimentelle Strukturen</span>
+              <h3 id="h94n-heading" style="margin-top:12px">Vom Gesamtbild zur Bindungsstelle</h3>
+              <p>Vergleiche zunächst das Proteinrückgrat und danach die Seitenketten an Position 94 sowie ihre Lage zu Zink und AZM.</p>
+              <p><strong>Deine Leitfrage:</strong><br>Welche Veränderungen erkennst du – und welche Aussage zur Funktion lässt sich daraus noch nicht sicher ableiten?</p>
+              <p class="hint">Die Strukturen stammen aus unterschiedlichen Experimenten. Ein Bildvergleich misst keine Enzymaktivität.</p>
+            </aside>
+          </div>
+          <p class="reference-strip">Grundlage: <a href="https://www.rcsb.org/structure/3HS4" target="_blank" rel="noopener noreferrer">3HS4 · CA2 ↗</a> und <a href="https://www.rcsb.org/structure/2H4N" target="_blank" rel="noopener noreferrer">2H4N · H94N ↗</a>. Die Zuordnung der Referenzpositionen wird im Labor erläutert.</p>
+        </section>
+        <section class="path-panel" id="weg-4" aria-labelledby="heading-4">
+          <header class="panel-heading"><div><p class="eyebrow">Forschungsweg 4 · CRISPR und Fluoreszenz</p>
+          <h2 tabindex="-1" id="heading-4">Wie wird aus Grün Blau?</h2>
+          <p>Verändere ein Codon, untersuche die leuchtende Gruppe im Protein und vergleiche deine Vorhersage für eine Zelle mit der Messung aus der Originalarbeit.</p></div><span class="panel-tag">Ohne eigenen Fold-Lauf</span></header>
+          <a class="button" href="fluoreszenz/index.html">Forschungsweg 4 starten →</a>
+        </section>
+      </div>
+
+      <details class="evidence" id="modellwissen">
+        <summary>Woher kommt die Aussage?<span>Drei Grundlagen, die du bei jeder Untersuchung unterscheiden kannst.</span></summary>
+        <div class="evidence-grid">
+          <section class="evidence-card"><span class="badge rule">Regelbasierte Übersetzung</span><h3>Was der Code festlegt</h3><p>GENLAB ordnet vollständigen Codons nach dem genetischen Standardcode Aminosäuren oder Stopp zu. Die chemische 2D-Zeichnung zeigt die Verknüpfung der Peptidkette.</p></section>
+          <section class="evidence-card"><span class="badge ai">KI-Vorhersage</span><h3>Was ein Modell erwartet</h3><p>ColabFold berechnet Strukturmodelle aus der Aminosäuresequenz. Modellvertrauen und Herkunft helfen bei der Bewertung. Ein Modell allein belegt keine biologische Wirkung einer Mutation.</p></section>
+          <section class="evidence-card"><span class="badge experiment">Experimentelle Referenz</span><h3>Was Messdaten stützen</h3><p>PDB-Einträge dokumentieren experimentell bestimmte Strukturen. Beachte Methode, untersuchte Kette und fehlende oder unsichere Bereiche. Auf RCSB werden zusätzlich berechnete Modelle angeboten.</p></section>
+        </div>
+        <p class="compact-note">Quellen: <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi#SG1" target="_blank" rel="noopener noreferrer">NCBI: genetischer Standardcode ↗</a> · <a href="https://www.ebi.ac.uk/training/online/courses/alphafold/an-introductory-guide-to-its-strengths-and-limitations/strengths-and-limitations-of-alphafold/" target="_blank" rel="noopener noreferrer">EMBL-EBI: Möglichkeiten und Grenzen von AlphaFold ↗</a> · <a href="https://www.rcsb.org/docs/general-help/computed-structure-models-and-rcsborg" target="_blank" rel="noopener noreferrer">RCSB: experimentelle und berechnete Strukturen ↗</a></p>
+      </details>
+
+      <section class="future" aria-labelledby="future-heading">
+        <h2 id="future-heading">Weitere Proteine untersuchen</h2>
+        <p>Wähle im <a data-link="notebook" href="#link-status" target="_blank" rel="noopener noreferrer">GPL-Fold-Notebook ↗</a> eines der beiden Proteine. Für beide Proteine stehen die KI-Vorhersage und die experimentelle Struktur auch direkt im GENLAB bereit.</p>
+        <div class="future-grid">
+          <div class="future-item"><div><strong>GB1-Domäne von Protein G</strong><p>56 Aminosäuren · <a href="https://www.rcsb.org/structure/1PGA" target="_blank" rel="noopener noreferrer">PDB 1PGA ↗</a><br>Eine kompakte Domäne mit Helix und β-Faltblatt.</p><a href="../../versions/v0.2a.7-d1/index.html?example=gb1">KI und Experiment vergleichen ↗</a></div><span class="badge">Ohne eigenen Fold-Lauf</span></div>
+          <div class="future-item"><div><strong>Ubiquitin</strong><p>76 Aminosäuren · <a href="https://www.rcsb.org/structure/1UBQ" target="_blank" rel="noopener noreferrer">PDB 1UBQ ↗</a><br>Wie gut stimmt das Kettenende mit der Vorhersage überein?</p><a href="../../versions/v0.2a.7-d1/index.html?example=ubiquitin">KI und Experiment vergleichen ↗</a></div><span class="badge">Ohne eigenen Fold-Lauf</span></div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><p><strong>GEN-PROTEINLABOR · GPL</strong><br>Konzept: Mag. Erich Kerzendorfer · Entwicklung in kleinen, fachlich geprüften Schritten.</p><div class="footer-links"><a href="fluoreszenz/Abnahme.html">Autorenabnahme</a><a href="https://github.com/ekerzendorfer/GEN-PROTEINWERKSTATT" target="_blank" rel="noopener noreferrer">Repository ↗</a><a href="https://ekerzendorfer.github.io/CHEMIE_KI_LINKS/" target="_blank" rel="noopener noreferrer">App-Portal ↗</a></div></footer>
+  </div>
+  <script>
+  'use strict';
+  // Verknüpfungen werden für jede freizugebende Fassung gemeinsam geprüft.
+  const GPL_CONFIG = Object.freeze({
+    version: '0.1g',
+    links: Object.freeze({
+      notebook: 'https://colab.research.google.com/github/ekerzendorfer/GENLAB/blob/preview-freier-durchlauf-v0.2a.6/notebooks/GPL_ColabFold_V0_1_3.ipynb'
+    })
+  });
+  (() => {
+    const panels = [...document.querySelectorAll('.path-panel')];
+    const routeLinks = [...document.querySelectorAll('[data-route]')];
+    const announcement = document.getElementById('route-announcement');
+    function selectRoute(route, focus) {
+      const selected = ['1','2','3','4'].includes(route) ? route : '1';
+      for (const panel of panels) panel.hidden = panel.id !== 'weg-' + selected;
+      for (const link of routeLinks) {
+        if (link.dataset.route === selected) link.setAttribute('aria-current','true');
+        else link.removeAttribute('aria-current');
+      }
+      const heading = document.getElementById('heading-' + selected);
+      announcement.textContent = 'Lernweg ' + selected + ': ' + heading.textContent;
+      if (focus) heading.focus({preventScroll:true});
+    }
+    const hashRoute = () => /^#weg-([1234])$/.exec(location.hash)?.[1];
+    routeLinks.forEach(link => link.addEventListener('click', () => selectRoute(link.dataset.route, true)));
+    addEventListener('hashchange', () => {
+      const route = hashRoute();
+      if (route || !location.hash) selectRoute(route || '1', true);
+    });
+    selectRoute(hashRoute() || '1', false);
+
+    const pending = [];
+    for (const link of document.querySelectorAll('[data-link]')) {
+      const key = link.dataset.link;
+      const target = GPL_CONFIG.links[key];
+      let valid = false;
+      try { valid = typeof target === 'string' && !target.includes('__') && new URL(target).protocol === 'https:'; } catch (_) {}
+      if (valid) link.href = target;
+      else {
+        pending.push(key);
+        link.removeAttribute('href');
+        link.removeAttribute('target');
+        link.setAttribute('aria-disabled','true');
+        link.title = 'Diese Vorschau-Verknüpfung wird vor der Autorenprüfung ergänzt.';
+      }
+    }
+    if (pending.length) {
+      const status = document.getElementById('link-status');
+      status.hidden = false;
+      status.textContent = 'Interne Vorbereitung: ' + [...new Set(pending)].map(key => key === 'genlab' ? 'GENLAB-Vorschau' : 'GPL-Notebook').join(' und ') + ' wird noch verknüpft.';
+    }
+  })();
+  </script>
+</body>
+</html>

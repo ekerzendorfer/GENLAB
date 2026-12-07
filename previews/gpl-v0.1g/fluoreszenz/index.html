@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie wird aus Grün Blau? · Forschungsweg 4</title><link rel="stylesheet" href="labor.css">
+<script defer src="case-data.js"></script><script defer src="struktur.js"></script><script defer src="labor.js"></script></head>
+<body><main>
+<header><a href="../index.html#weg-4">← GEN-PROTEINWERKSTATT</a><span>GEN-LAB · V0.1g</span></header>
+<p class="kicker">Forschungsweg 4 · CRISPR und Fluoreszenz</p>
+<h1>Wie wird aus Grün Blau?</h1>
+<p class="lead">Ein Protein bringt Zellen unter geeignetem Licht zum Leuchten. Was ändert sich, wenn eine einzige Base in seinem Gen ausgetauscht wird?</p>
+<nav aria-label="Stationen"><a href="#exkurs">1 · CRISPR verstehen</a><a href="#codon">2 · DNA editieren</a><a href="#struktur">3 · Struktur erkunden</a><a href="#messung">4 · Fluoreszenz messen</a></nav>
+<noscript>Bitte aktiviere JavaScript für den simulierten Edit und die interaktiven Ansichten.</noscript>
+<section id="exkurs"><h2 tabindex="-1">Wie findet CRISPR die richtige Stelle?</h2>
+<p>CRISPR stammt aus einem Abwehrsystem von Bakterien und Archaeen. Für das Editieren nutzen Forschende ein Cas-Protein und eine kurze <b>Leit-RNA</b>. Deren Basen können sich mit einem passenden Abschnitt eines DNA-Strangs paaren. So erreicht der Editor eine bestimmte Stelle im Gen.</p>
+<div class="mechanism" aria-label="Schema des Basenaustauschs">
+<div><small>Erkennen</small><strong>Leit-RNA + Cas</strong><p>Die Leit-RNA erkennt die Zielsequenz. Cas hält die DNA dort geöffnet.</p></div>
+<div><small>Editieren</small><strong>A → G</strong><p>Beim hier verwendeten Adenin-Baseneditor übernimmt ein angekoppeltes Enzym die chemische Änderung. Über eine Zwischenstufe entsteht am Gegenstrang ein G.</p></div>
+<div><small>Ergebnis im Doppelstrang</small><strong>T·A → C·G</strong><p>Nach der Verarbeitung in der Zelle steht gegenüber dem G ein C. Damit ändert sich auch der codierende Strang.</p></div>
+</div>
+<figure class="pair-graphic" aria-label="Basenpaar im Doppelstrang vor und nach der Editierung">
+<div class="strand-labels"><span>Codierender Strang</span><span>Gegenstrang</span></div>
+<div class="pair"><b>T</b><i aria-hidden="true"></i><b>A</b></div><strong aria-hidden="true">→</strong>
+<div class="pair changed"><b>C</b><i aria-hidden="true"></i><b>G</b></div>
+<figcaption>Vom Basenpaar der Ausgangsform zum stabilen Basenpaar nach der Editierung.</figcaption></figure>
+<details><summary>Wie unterscheidet sich das von der „Genschere“?</summary><p>Gewöhnliches Cas9 kann beide DNA-Stränge schneiden. Die Zelle repariert den Bruch. Beim hier gezeigten Baseneditor bleibt der Doppelstrang als Ganzes erhalten. Das gekoppelte Enzym wandelt zunächst Adenin in Inosin um, das beim Kopieren wie Guanin gelesen wird. Eine Cas-Variante kann den gegenüberliegenden Einzelstrang anritzen.</p></details>
+<p class="question">Was würdest du unmittelbar nach dem Editieren sehen, wenn in der Zelle schon grün leuchtende Proteinmoleküle vorhanden sind?</p>
+<a class="next" href="#codon">Den Edit ausprobieren →</a></section>
+
+<section id="codon" hidden><h2 tabindex="-1">Ein Buchstabe im Gen</h2>
+<p>Im Ausschnitt siehst du die drei Codons für den späteren Leuchtstoff. Die markierte Base gehört zum mittleren Codon. Verfolge beide DNA-Stränge, bevor du die RNA abliest.</p>
+<div class="duplex"><div>Codierender Strang <code>5′ &nbsp;ACC <mark id="topBase">T</mark>AC GGC&nbsp; 3′</code></div>
+<div>Gegenstrang <code>3′ &nbsp;TGG <mark id="bottomBase">A</mark>TG CCG&nbsp; 5′</code></div></div>
+<button id="edit" type="button">Dokumentierten Edit ausführen</button><span id="editState" role="status"> Ausgangsform A</span>
+<p>In Form A wird vom mittleren Codon <b>UAC</b> abgelesen. Es codiert für <b>Tyrosin</b>. Welches mRNA-Codon und welche Aminosäure erwartest du in Form B?</p>
+<div class="row"><label>mRNA (5′ → 3′)<select id="rna" disabled><option value="">Bitte wählen</option><option>UAC</option><option>CAC</option><option>GUG</option></select></label>
+<label>Aminosäure<select id="aa" disabled><option value="">Bitte wählen</option><option>Tyrosin</option><option>Valin</option><option>Histidin</option></select></label>
+<button id="check" disabled>Vorhersage prüfen</button></div><p id="feedback" role="status"></p>
+<details><summary>Ablesehilfe und vollständige Ausgangssequenz</summary>
+<p>Die mRNA wird am Gegenstrang aufgebaut. In 5′→3′-Richtung entspricht sie dem codierenden Strang mit U anstelle von T. Im Standardcode steht UAC für Tyr, CAC für His und GUG für Val.</p>
+<p>Für die vollständigen Sequenzen verwenden wir die dokumentierte EGFP-Referenz U55762.1 und übertragen den im Artikel untersuchten Edit darauf. Wegen eines zusätzlichen Valins am Anfang ist die klassische GFP-Position 66 hier der <b>67. Buchstabe</b> der FASTA-Datei. Der Artikel bezeichnet den Austausch als <b>Y66H</b>.</p>
+<pre id="whole"></pre><a href="https://www.ncbi.nlm.nih.gov/nuccore/U55762.1">Sequenzquelle · GenBank U55762.1</a></details>
+<a class="next" href="#struktur">Zum Protein →</a></section>
+
+<section id="struktur" hidden><h2 tabindex="-1">Wo im Protein entsteht die Farbe?</h2>
+<div class="viewgrid"><div>
+<p>Die Kette faltet sich zu einem Fass. In seinem Inneren reagieren drei benachbarte Aminosäurereste miteinander. Erst dadurch entsteht der <b>Chromophor</b>, der Licht aufnimmt und wieder abgibt.</p>
+<label>Experimentelle Struktur<select id="model"><option value="0">4EUL · grünes EGFP</option><option value="1">1BFP · blaue Vergleichsvariante</option></select></label>
+<label>Ausschnitt<select id="zoom"><option value="whole">Ganzes Protein</option><option value="site">Chromophor vergrößern</option></select></label>
+<div class="row"><button id="rotateL" aria-label="Nach links drehen">↶ Links</button><button id="rotateR" aria-label="Nach rechts drehen">Rechts ↷</button><button id="home">Ansicht einpassen</button></div>
+<p id="structureNote" aria-live="polite"></p>
+<p class="question">Vergrößere den Chromophor. Wie viele Atome zählst du im Seitenring, wenn du zwischen den beiden Strukturen umschaltest?</p></div>
+<figure><canvas id="molecule" tabindex="0" aria-label="Drehbare experimentelle Struktur. Zum Drehen ziehen oder Pfeiltasten verwenden."></canvas><figcaption>Cα-Spur und Chromophor aus Röntgenkoordinaten. Im Kugel-Stab-Modell ist C grau, N blau und O rot. Ziehen oder Pfeiltasten zum Drehen.</figcaption></figure></div>
+<details><summary>Welche Aussage erlauben die Strukturen?</summary><p>4EUL enthält den Chromophor aus Thr–Tyr–Gly. In 1BFP stammt der fünfgliedrige Seitenring von Histidin, in 4EUL der sechsgliedrige von Tyrosin. 1BFP enthält Ser–His–Gly und unter anderem den zusätzlichen Austausch Y145F. Beide Kristallstrukturen stammen aus eigenen Experimenten. Sie zeigen den Aufbau verwandter reifer Proteine. Die Fluoreszenz des editierten Reporters wurde im Zellversuch gemessen.</p>
+<a href="https://www.rcsb.org/structure/4EUL">4EUL bei RCSB PDB</a> · <a href="https://www.rcsb.org/structure/1BFP">1BFP bei RCSB PDB</a></details>
+<details id="fold"><summary>Freiwillig · beide Proteine mit ColabFold selbst falten</summary>
+<p>Der vorbereitete Strukturvergleich ist vollständig. Für eigene KI-Modelle brauchst du zwei Läufe mit derselben Methode und eine GPU. Im Notebook steht jeweils die vollständige Kette mit 239 Aminosäuren.</p>
+<ol><li>Lade <a download href="A_EGFP.fasta">Form A als FASTA</a> und <a download href="B_Y66H.fasta">Form B als FASTA</a> herunter. <a target="_blank" rel="noopener" href="https://colab.research.google.com/github/ekerzendorfer/GENLAB/blob/preview-freier-durchlauf-v0.2a.6/notebooks/GPL_ColabFold_V0_1_3.ipynb">GPL-Fold-Notebook öffnen ↗</a></li>
+<li>Wähle die GPU-Laufzeit. In Zelle 1 „Eigene Sequenz“ wählen, A laden und prüfen. Zellen 2–4 ausführen und das GPL-Ergebnis speichern. Für B die neue FASTA in Zelle 1 laden und prüfen. In derselben vorbereiteten Laufzeit die Zellen 3 und 4 erneut ausführen und das zweite Ergebnis speichern.</li>
+<li>Für die Rückgabe <a download href="EGFP.gpl-work.json">vorbereiteten GEN-LAB-Arbeitsstand laden</a>. Den <a href="../../../versions/v0.2a.7-d1/index.html?mode=workflow" target="_blank" rel="noopener">freien Durchlauf im GEN-LAB öffnen ↗</a> und die Datei dort unter „Pause &amp; Fortsetzen“ einlesen. In Schritt 2 das GPL-Ergebnis für A und in Schritt 4 das für B öffnen. Anschließend „KI A ↔ KI B“ vergleichen.</li></ol>
+<p>ColabFold modelliert die Kette vor der chemischen Reifung des Chromophors. Die Farbe lässt sich aus dieser Darstellung allein nicht ablesen.</p></details>
+<a class="next" href="#messung">Zum Zellversuch →</a></section>
+
+<section id="messung" hidden><h2 tabindex="-1">Welche Signale liefert eine Zelle?</h2>
+<p>In der Studie trugen die Zellen zwei Kopien des Reportergens. Wähle, wie viele davon den gewünschten Edit erhalten. Sage voraus, welcher Messkanal nach der Neubildung und Reifung der Proteine ein Signal liefert.</p>
+<div class="sim"><div><label>Editierte Genkopien<select id="copies"><option value="0">0 von 2 · Kontrolle</option><option value="1">1 von 2</option><option value="2">2 von 2</option></select></label>
+<p id="copyLabel"></p><button id="measure">Modellzelle messen</button></div>
+<div class="detectors"><div><span class="lamp" id="green"></span>Grünkanal <strong id="gs">–</strong></div><div><span class="lamp" id="blue"></span>Blaukanal <strong id="bs">–</strong></div></div></div>
+<p id="signal" role="status">Die Detektoren sind bereit.</p>
+<p class="hint">Idealisiertes Modell einer einzelnen Zelle nach der Proteinreifung. Die Anzeigen bedeuten „Signal vorhanden“ oder „kein Signal“. Bereits gebildetes grünes Protein kann nach dem Editieren zunächst weiter leuchten.</p>
+<details id="original"><summary>Mit dem Originalversuch vergleichen</summary>
+<p>Die Forschenden maßen nach zehn Tagen viele einzelne Zellen mittels Durchflusszytometrie. In <b>B</b> zeigt die waagrechte Achse das grüne, die senkrechte das blaue Signal. Wo erwartest du Zellen, die in beiden Kanälen leuchten?</p>
+<figure><img src="messung.jpg" width="770" height="258" alt="Originalmessung. In der Kontrolle liegen 99,6 Prozent unten rechts. Im editierten Ansatz liegen 38,4 Prozent oben links, 41,7 Prozent oben rechts, 19,4 Prozent unten rechts und 0,4 Prozent unten links."><figcaption>Sürün et al. (2020), Abb. 3 B–C, Ausschnitt. <a href="https://doi.org/10.3390/genes11050511">Originalarbeit</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption></figure>
+<p>Links in B liegt die Kontrollgruppe (NTC) fast vollständig unten rechts. Rechts in B zeigen im dargestellten Versuch <b>38,4 % nur Blau</b> und <b>41,7 % beide Signale</b>. Das Doppelsignal passt zu einer Zelle mit einer editierten und einer unveränderten Genkopie. Die orange Markierung bezeichnet diese Gruppe in der Grafik. In C sind die Ergebnisse von drei unabhängigen Versuchen zusammengefasst.</p></details>
+<p class="question">Erkläre in zwei Sätzen, warum eine kleine Änderung am Chromophor die Leuchtfarbe verändern kann und welche Beobachtung im Artikel den Farbwechsel belegt.</p>
+<a class="next" href="../index.html#weg-4">Zurück zur Werkstatt →</a></section>
+<footer><a href="Abnahme.html">Autorenabnahme · V0.1g</a><a href="https://doi.org/10.3390/genes11050511">Sürün et al. · Genes 2020</a></footer>
+</main></body></html>
