@@ -5,6 +5,12 @@
 Browserbasiertes Einzeldatei-Labor für den Biologie- und Chemieunterricht (SEK I/II).
 Es verbindet den genetischen Standardcode mit der chemischen Struktur kurzer Peptide.
 
+## Freier Strukturvergleich
+
+**V0.2a.7-D1 · Einzelansichten im freien GEN-LAB · vom Autor am 7. Dezember 2026 abgenommen.**
+Ein ausgerichtetes Strukturpaar lässt sich einzeln und gemeinsam betrachten. Beim Umschalten bleiben Blickrichtung, Zoom und Bildausschnitt erhalten. Gespeicherte Arbeitsstände können über „Pause & Fortsetzen“ geöffnet werden.
+[Freien Strukturvergleich öffnen](https://ekerzendorfer.github.io/GENLAB/versions/v0.2a.7-d1/index.html?mode=workflow) · [Drei Prüfschritte](versions/v0.2a.7-d1/Abnahme.html)
+
 ## Versionsstand
 
 | Stand | Einstieg | Status |
